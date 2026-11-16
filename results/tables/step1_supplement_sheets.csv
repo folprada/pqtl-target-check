@@ -1,0 +1,20 @@
+sheet,n_rows,n_columns,first_text
+ST01,5287,21,"SUPPLEMENTARY TABLE 1: Information on all 5,284 aptamers included in the Somascan v4 array, including age and sex effects."
+ST02,28194,50,"SUPPLEMENTARY TABLE 2: Information on all 28,191 sentinel and secondary pQTL associations."
+ST03,1400,10,SUPPLEMENTARY TABLE 3: Replication of assocations reported in the INTERVAL study and based on SomaScan.
+ST04,358,22,SUPPLEMENTARY TABLE 4: Replication of associations reported by the SCALLOP consortium and based on Olink.
+ST05,371,26,SUPPLEMENTARY TABLE 5: SCALLOP consortium pQTL associations (based on Olink) for pQTL associations reported in the present study (based on SomaScan).
+ST06,90,3,SUPPLEMENTARY TABLE 6: CORRELATION BETWEEN OLINK AND SOMASCAN MEASUREMENTS FOR 87 PROTEINS MEASURED ON BOTH SOMASCAN AND OLINK IN 199 ICELANDERS
+ST07,86,9,"SUPPLEMENTARY TABLE 7: Data sources for cis eQTL, cis eQTL sample sizes, number of significant cis eQTL and number of colocalized cis pQTL."
+ST08,7574,42,"SUPPLEMENTARY TABLE 8: Information on cis pQTL, including protein altering variants (PAV) and cis eQTL in high linkage disequilibrium."
+ST09,41,7,SUPPLEMENTARY TABLE 9: GWAS-catalog phenotypes for GWAS-catalog variants that colocalize (r2>0.80) with pQTL that associate with levels of at least 50 proteins
+ST10,7071,12,"SUPPLEMENTARY TABLE 10: Associations between effects on protein levels on all 4,907 proteins for pairs of 103 non-specific pQTL variants used for hierarchical clustering and heatmap shown in Extended Data Figure 5."
+ST11,257493,11,SUPPLEMENTARY TABLE 11: Associations of plasma protein levels and 373 disease or trait phenotypes.
+ST12,103629,29,SUPPLEMENTARY TABLE 12: GWAS-catalog associations for variants that are in high linkage disequilibrium (r2>0.80) with a sentinel pQTL variant.
+ST13,4569,28,SUPPLEMENTARY TABLE 13: Pairwise interactions from the STRING database between protein products encoded by genes at the pQTL locus and trans associated proteins.
+ST14,45,31,SUPPLEMENTARY TABLE 14: EXAMPLES OF RARE VARIANT (MAF<1%) PQTL ASSOCIATIONS COLOCALIZING WITH VARIANTS ASSOCIATING WITH DISEASES AND OTHER TRAITS IN ICELAND
+ST15,4910,9,"SUPPLEMENTARY TABLE 15: Information from Human Protein Atlas on RNA tissue specificity, distribution and normalized expression (NX) for all 4907 aptamers included in the analysis."
+ST16,1208,16,"SUPPLEMENTARY TABLE 16: Candidate plasma biomarkers of potential drug targets, annotated with existing drug targets from the Therapeutic Target Database."
+ST17,7,7,SUPPLEMENTARY TABLE 17: ASSOCIATIONS OF VAL50MET AND THR139MET VARIANTS IN TTR WITH NGFR AND ARF3 LEVELS
+ST18,21,17,SUPPLEMENTARY TABLE 18: PROTEOMICS EXAMPLE OVERVIEW WITH CATEGORIZATION OF NOVELTY
+ST19,69,12,SUPPLEMENTARY TABLE 19: COUNTS OF CANCER DIAGNOSES FOR VARIOUS CANCERS

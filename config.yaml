@@ -1,0 +1,156 @@
+# config.yaml - what we know about the input files.
+#
+# Written in analysis Step 1 from the printed file headers and the three readme
+# files. The script src/01c_inspect.py compares the column names below with the
+# real header of every file and stops if they differ, so nothing here is a guess.
+#
+# Words used here:
+#   genome_build   version of the map of human DNA (GRCh37 = hg19, GRCh38 = hg38)
+#   effect allele  the allele that beta is counted for
+#   beta           change in the trait per extra copy of the effect allele
+
+protein:
+  gene: PCSK9
+  seqid: "5231_79"            # ID of the SomaScan aptamer, from the file name
+
+variant:
+  rsid: rs11591147            # also called R46L
+  # Positions written in the plan. Step 1 checks them against Ensembl.
+  guide_position_grch38: 55039974
+  guide_position_grch37: 55505647
+
+checks:
+  # The paper (Ferkingstad 2021) tested 27.2 million variants.
+  paper_variants_tested: 27200000
+  # "About 27 million rows" is counted as: within 5% of the paper's number.
+  # This tolerance was fixed before the rows were counted.
+  row_count_tolerance: 0.05
+
+# The five big tables. All are tab-separated text with one header line.
+tables:
+
+  pcsk9:
+    path: data/raw/5231_79_PCSK9_PCSK9.txt.gz
+    what: GWAS of PCSK9 level in blood, deCODE (Ferkingstad 2021)
+    genome_build: GRCh38
+    columns: [Chrom, Pos, Name, rsids, effectAllele, otherAllele, Beta, Pval,
+              minus_log10_pval, SE, "N", ImpMAF]
+    col_chrom: Chrom              # written like chr1
+    col_pos: Pos
+    col_rsid: rsids
+    col_effect_allele: effectAllele
+    col_other_allele: otherAllele
+    col_beta: Beta
+    col_se: SE
+    beta_units: SD of the protein level per copy of the effect allele
+    missing_text: ["NA"]          # a missing rsID is the text NA
+    notes: >
+      ImpMAF is the frequency of the rarer allele, which is not always the
+      effect allele. The effect allele frequency is in the annotation file.
+
+  annotation:
+    path: data/raw/assocvariants.annotated.txt.gz
+    what: extra columns for every deCODE variant, including effect allele frequency
+    genome_build: GRCh38
+    columns: [Chrom, Pos, Name, rsids, effectAllele, otherAllele, effectAlleleFreq]
+    col_chrom: Chrom
+    col_pos: Pos
+    col_rsid: rsids
+    col_effect_allele: effectAllele
+    col_other_allele: otherAllele
+    col_effect_allele_freq: effectAlleleFreq
+    missing_text: ["."]           # a missing rsID is a dot
+    notes: >
+      Joins to the protein file by the column Name. otherAllele can be "!",
+      meaning "any allele that is not the effect allele" (deCODE readme).
+
+  excluded:
+    path: data/raw/assocvariants.excluded.txt.gz
+    what: variants deCODE says to drop because of quality problems
+    genome_build: GRCh38
+    columns: [Chrom, Pos, Name, rsids, effectAllele, otherAllele]
+    col_chrom: Chrom
+    col_pos: Pos
+    col_rsid: rsids
+    col_effect_allele: effectAllele
+    col_other_allele: otherAllele
+    missing_text: ["."]
+
+  ldl:
+    path: data/raw/LDL_INV_EUR_HRC_1KGP3_others_ALL.meta.singlevar.results.gz
+    what: GWAS of LDL cholesterol, European ancestry, GLGC (Graham 2021)
+    genome_build: GRCh37
+    columns: [rsID, CHROM, POS_b37, REF, ALT, "N", N_studies, POOLED_ALT_AF,
+              EFFECT_SIZE, SE, pvalue_neg_log10, pvalue, pvalue_neg_log10_GC,
+              pvalue_GC]
+    col_chrom: CHROM              # written like 1
+    col_pos: POS_b37              # padded with spaces in the file
+    col_rsid: rsID
+    col_effect_allele: ALT        # GLGC readme: ALT = effect allele
+    col_other_allele: REF         # GLGC readme: REF = non-effect allele
+    col_effect_allele_freq: POOLED_ALT_AF
+    col_beta: EFFECT_SIZE
+    col_se: SE
+    beta_units: >
+      per copy of the effect allele, on the scale of inverse-normal transformed
+      LDL (taken from "INV" in the file name; the readme does not state the
+      unit, to be confirmed in the paper's Methods before Step 8)
+
+  cad:
+    path: data/raw/GCST90132314_buildGRCh37.tsv
+    what: GWAS of coronary artery disease, European ancestry (Aragam 2022)
+    genome_build: GRCh37
+    columns: [p_value, chromosome, base_pair_location, effect_allele,
+              other_allele, effect_allele_frequency, odds_ratio, beta,
+              standard_error, markername, freqse, minfreq, maxfreq, direction,
+              hetisq, hetchisq, hetdf, hetpval, cases, effective_cases, "n",
+              meta_analysis]
+    col_chrom: chromosome         # written like 1
+    col_pos: base_pair_location
+    col_rsid: null                # this file has no rsID column
+    col_effect_allele: effect_allele    # lowercase in the file
+    col_other_allele: other_allele      # lowercase in the file
+    col_effect_allele_freq: effect_allele_frequency
+    col_beta: beta
+    col_se: standard_error
+    beta_units: natural log of the odds ratio per copy of the effect allele
+    notes: >
+      markername lists the two alleles in alphabetical order, so it does not
+      say which one is the effect allele. Numbers can lack the leading zero
+      (.8901843). meta_analysis is one of Cardiogram, Exome, Metabo.
+
+# Every raw file, for the manifest (data/MANIFEST.md).
+# "source" is the page the file was downloaded from, as written in the plan.
+# Where the exact download link was not recorded, the page and the file name
+# are given instead.
+raw_files:
+  - path: data/raw/5231_79_PCSK9_PCSK9.txt.gz
+    source: https://download.decode.is/form/folder/proteomics
+    source_note: folder page, linked as "list" under "Ferkingstad, E. et al." on https://www.decode.com/summarydata/
+  - path: data/raw/assocvariants.annotated.txt.gz
+    source: https://download.decode.is/form/2021/assocvariants.annotated.txt.gz
+    source_note: direct link
+  - path: data/raw/assocvariants.excluded.txt.gz
+    source: https://download.decode.is/form/2021/assocvariants.excluded.txt.gz
+    source_note: direct link
+  - path: data/raw/proteomics_readme.txt
+    source: https://download.decode.is/form/2021/proteomics_readme.txt
+    source_note: direct link
+  - path: data/raw/41588_2021_978_MOESM4_ESM.xlsx
+    source: https://link.springer.com/10.1038/s41588-021-00978-w
+    source_note: paper page, section "Supplementary information", Supplementary Tables
+  - path: data/raw/LDL_INV_EUR_HRC_1KGP3_others_ALL.meta.singlevar.results.gz
+    source: https://csg.sph.umich.edu/willer/public/glgc-lipids2021/
+    source_note: results page, folder results/ancestry_specific
+  - path: data/raw/README(GLGC).txt
+    source: https://csg.sph.umich.edu/willer/public/glgc-lipids2021/results/ancestry_specific/README
+    source_note: direct link, saved under a different file name
+  - path: data/raw/GCST90132314_buildGRCh37.tsv
+    source: https://www.ebi.ac.uk/gwas/
+    source_note: GWAS Catalog, study GCST90132314
+  - path: data/raw/READMEEU.txt
+    source: https://www.ebi.ac.uk/gwas/
+    source_note: GWAS Catalog, study GCST90132314, readme, saved under a different file name
+  - path: data/raw/md5sum.txt
+    source: https://www.ebi.ac.uk/gwas/
+    source_note: GWAS Catalog, study GCST90132314, official MD5 checksums

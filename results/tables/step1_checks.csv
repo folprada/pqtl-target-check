@@ -1,0 +1,10 @@
+check,our_value,outside_value,source,result
+Rows in the protein file,30831555,27200000 (within 5%),Ferkingstad 2021: 27.2 million variants tested,FAIL
+"Position of rs11591147 in the plan, GRCh38",1:55039974,1:55039974,Ensembl GRCh38,PASS
+"Position of rs11591147 in the plan, GRCh37",1:55505647,1:55505647,Ensembl GRCh37,PASS
+"rs11591147 in table pcsk9: found by rsID, at Ensembl's GRCh38 position","1 rows by rsID, 1 of them at the position",1:55039974,Ensembl GRCh38,PASS
+"rs11591147 in table annotation: found by rsID, at Ensembl's GRCh38 position","1 rows by rsID, 1 of them at the position",1:55039974,Ensembl GRCh38,PASS
+"rs11591147 in table ldl: found by rsID, at Ensembl's GRCh37 position","1 rows by rsID, 1 of them at the position",1:55505647,Ensembl GRCh37,PASS
+CAD table: a row at Ensembl's GRCh37 position with Ensembl's alleles,G/T,alleles among G/A/T,Ensembl GRCh37,PASS
+rs11591147 is not in deCODE's excluded list,0 rows,0 rows,deCODE excluded-variants file,PASS
+"Rows with a wrong number of fields, all five tables",0,0,the files themselves,PASS

@@ -1,0 +1,9 @@
+# Raw and interim data are never committed (deCODE terms, file size).
+# The one exception is the manifest: file names, sizes and checksums, no data.
+data/*
+!data/MANIFEST.md
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/

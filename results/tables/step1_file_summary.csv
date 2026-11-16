@@ -1,0 +1,6 @@
+table,file,genome_build,effect_allele_column,n_columns,n_data_rows,n_rows_wrong_field_count,header_equals_config,windows_line_ends,n_rows_found_for_variant
+pcsk9,data/raw/5231_79_PCSK9_PCSK9.txt.gz,GRCh38,effectAllele,12,30831555,0,True,False,1
+annotation,data/raw/assocvariants.annotated.txt.gz,GRCh38,effectAllele,7,27178728,0,True,False,1
+excluded,data/raw/assocvariants.excluded.txt.gz,GRCh38,effectAllele,6,3725210,0,True,False,0
+ldl,data/raw/LDL_INV_EUR_HRC_1KGP3_others_ALL.meta.singlevar.results.gz,GRCh37,ALT,14,47006483,0,True,False,1
+cad,data/raw/GCST90132314_buildGRCh37.tsv,GRCh37,effect_allele,22,20073070,0,True,False,1
