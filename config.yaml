@@ -27,6 +27,15 @@ checks:
   row_count_tolerance: 0.05
 
 # The five big tables. All are tab-separated text with one header line.
+#
+# column_types says how Step 2 stores each column in the Parquet copy:
+#   text             kept exactly as in the file
+#   text_or_missing  text; the markers in missing_text become empty (NULL)
+#   integer          whole number; the run stops if a value is not one
+#   decimal          number with decimals; the run stops if a value is not
+#                    one, or is too small for the computer (underflow)
+# The column names "N" and "n" are in quotation marks because the YAML format
+# would otherwise read a bare N as the word "no".
 tables:
 
   pcsk9:
@@ -35,6 +44,19 @@ tables:
     genome_build: GRCh38
     columns: [Chrom, Pos, Name, rsids, effectAllele, otherAllele, Beta, Pval,
               minus_log10_pval, SE, "N", ImpMAF]
+    column_types:
+      Chrom: text
+      Pos: integer
+      Name: text
+      rsids: text_or_missing
+      effectAllele: text
+      otherAllele: text
+      Beta: decimal
+      Pval: text                # can be too small for a decimal number; use minus_log10_pval
+      minus_log10_pval: decimal
+      SE: decimal
+      "N": integer
+      ImpMAF: decimal
     col_chrom: Chrom              # written like chr1
     col_pos: Pos
     col_rsid: rsids
@@ -58,6 +80,14 @@ tables:
     col_rsid: rsids
     col_effect_allele: effectAllele
     col_other_allele: otherAllele
+    column_types:
+      Chrom: text
+      Pos: integer
+      Name: text
+      rsids: text_or_missing
+      effectAllele: text
+      otherAllele: text
+      effectAlleleFreq: decimal
     col_effect_allele_freq: effectAlleleFreq
     missing_text: ["."]           # a missing rsID is a dot
     notes: >
@@ -69,6 +99,13 @@ tables:
     what: variants deCODE says to drop because of quality problems
     genome_build: GRCh38
     columns: [Chrom, Pos, Name, rsids, effectAllele, otherAllele]
+    column_types:
+      Chrom: text
+      Pos: integer
+      Name: text
+      rsids: text_or_missing
+      effectAllele: text
+      otherAllele: text
     col_chrom: Chrom
     col_pos: Pos
     col_rsid: rsids
@@ -83,6 +120,22 @@ tables:
     columns: [rsID, CHROM, POS_b37, REF, ALT, "N", N_studies, POOLED_ALT_AF,
               EFFECT_SIZE, SE, pvalue_neg_log10, pvalue, pvalue_neg_log10_GC,
               pvalue_GC]
+    column_types:
+      rsID: text_or_missing
+      CHROM: text
+      POS_b37: integer
+      REF: text
+      ALT: text
+      "N": integer
+      N_studies: integer
+      POOLED_ALT_AF: decimal
+      EFFECT_SIZE: decimal
+      SE: decimal
+      pvalue_neg_log10: decimal
+      pvalue: text              # 974 values are too small for a decimal number
+      pvalue_neg_log10_GC: decimal
+      pvalue_GC: text           # 680 values are too small for a decimal number
+    missing_text: ["NA"]          # a missing rsID is the text NA
     col_chrom: CHROM              # written like 1
     col_pos: POS_b37              # padded with spaces in the file
     col_rsid: rsID
@@ -105,6 +158,29 @@ tables:
               standard_error, markername, freqse, minfreq, maxfreq, direction,
               hetisq, hetchisq, hetdf, hetpval, cases, effective_cases, "n",
               meta_analysis]
+    column_types:
+      p_value: decimal
+      chromosome: text
+      base_pair_location: integer
+      effect_allele: text
+      other_allele: text
+      effect_allele_frequency: decimal
+      odds_ratio: decimal
+      beta: decimal
+      standard_error: decimal
+      markername: text
+      freqse: decimal
+      minfreq: decimal
+      maxfreq: decimal
+      direction: text
+      hetisq: decimal
+      hetchisq: decimal
+      hetdf: integer
+      hetpval: decimal
+      cases: decimal            # not always a whole number in the file
+      effective_cases: decimal
+      "n": integer
+      meta_analysis: text
     col_chrom: chromosome         # written like 1
     col_pos: base_pair_location
     col_rsid: null                # this file has no rsID column

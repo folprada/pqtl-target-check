@@ -52,6 +52,80 @@ def normalise_chromosome(text):
     return text
 
 
+def column_sql(column, column_type, missing_text):
+    """Return the SQL that turns one raw text column into its declared type.
+
+    Every raw column is first read as text. This function writes the piece of
+    a SELECT statement that converts it. `column_type` is one of:
+
+      text             kept exactly as it is in the file
+      text_or_missing  spaces around it removed; a missing marker becomes NULL
+      integer          a whole number (BIGINT); anything else stops the run
+      decimal          a number with decimals (DOUBLE); anything else stops the run
+
+    `missing_text` is the list of markers the file uses for "no value",
+    for example ["NA"]. NULL is the database's word for an empty value.
+    """
+    name = f'"{column}"'
+    if column_type == "text":
+        return name
+
+    # trim() removes spaces at both ends. NULLIF(x, 'NA') gives NULL when x is 'NA'.
+    cleaned = f"trim({name})"
+    for marker in missing_text:
+        cleaned = f"NULLIF({cleaned}, '{marker}')"
+
+    if column_type == "text_or_missing":
+        return f"{cleaned} AS {name}"
+
+    if column_type == "decimal":
+        # CAST stops with an error if the text is not a number. But a number
+        # too small for the computer, like 5.18e-1390, would silently become 0
+        # (underflow). So: if the result is 0 although the text holds a digit
+        # from 1 to 9, stop with an error.
+        return (
+            f"CASE WHEN CAST({cleaned} AS DOUBLE) = 0 AND regexp_matches({cleaned}, '[1-9]') "
+            f"THEN error('column {column} is too small for a decimal number: ' || {name}) "
+            f"ELSE CAST({cleaned} AS DOUBLE) END AS {name}"
+        )
+
+    if column_type == "integer":
+        # CAST alone would silently round '7977.5' to 7978. So we first test
+        # that the text consists of digits only, and stop with an error if not.
+        return (
+            f"CASE WHEN {cleaned} IS NULL THEN NULL "
+            f"WHEN regexp_full_match({cleaned}, '-?[0-9]+') THEN CAST({cleaned} AS BIGINT) "
+            f"ELSE error('column {column} is not a whole number: ' || {name}) END AS {name}"
+        )
+
+    raise ValueError(f"unknown column type {column_type!r} for column {column}")
+
+
+def convert_table(con, raw_path, parquet_path, column_types, missing_text):
+    """Convert one tab-separated text table to a Parquet file with DuckDB.
+
+    `con` is an open DuckDB connection. `column_types` is a dictionary
+    {column name: type}, see column_sql() for the types. Rows are neither
+    removed nor reordered. Returns the number of rows written.
+    """
+    select_list = ",\n    ".join(
+        column_sql(column, column_type, missing_text)
+        for column, column_type in column_types.items()
+    )
+    # all_varchar = true: read every column as text, we convert it ourselves.
+    # quote = '': a quotation mark in the file is an ordinary character.
+    sql = f"""
+COPY (
+    SELECT
+    {select_list}
+    FROM read_csv('{raw_path}', delim = '\t', header = true,
+                  all_varchar = true, quote = '')
+) TO '{parquet_path}' (FORMAT parquet)
+"""
+    n_written = con.execute(sql).fetchall()[0][0]
+    return n_written
+
+
 def scan_table(path, rsid, chromosome, position, col_chrom, col_pos, col_rsid=None):
     """Read a tab-separated table once, line by line, and report what is in it.
 

@@ -9,9 +9,9 @@
 
 PYTHON ?= python
 
-.PHONY: all test step1
+.PHONY: all test step1 step2
 
-all: step1
+all: step1 step2
 
 test:
 	$(PYTHON) -m pytest -q
@@ -22,3 +22,9 @@ step1:
 	$(PYTHON) src/01b_ensembl_position.py
 	$(PYTHON) src/01c_inspect.py
 	$(PYTHON) src/01d_supplement_sheets.py
+
+# Step 2. Convert the five big tables to Parquet, then count how the deCODE
+# tables overlap (diagnosis of the row count that failed in step 1).
+step2:
+	$(PYTHON) src/02a_convert.py
+	$(PYTHON) src/02b_row_count_diagnosis.py

@@ -65,3 +65,45 @@ Newest step last.
 16. **Supplementary Table 2 holds 28,191 "sentinel and secondary" pQTL
     associations.** The plan expects 1,881 cis + 16,203 trans = 18,084
     sentinels. Step 6 must filter to the sentinels before comparing.
+
+## Step 2, convert to Parquet (16 Nov 2026)
+
+17. **The failed row count of item 10 is explained.** Found by
+    `src/02b_row_count_diagnosis.py`, which counts how the variant names of the
+    three deCODE tables overlap (`results/tables/step2_row_count_diagnosis.csv`).
+    3,697,889 rows of the protein file are on deCODE's excluded list. Without
+    them 27,133,666 rows remain, which is 0.24% below the paper's rounded
+    "27.2 million". So the guide compared the wrong thing: the raw file holds
+    the excluded variants, the paper's number does not. The Step 1 check is
+    still recorded as FAIL. The right check (rows after exclusion) belongs in
+    Step 3.
+18. **One variant is listed twice.** `chr9:67179691:A:G` has two identical rows
+    in the protein file and two in the excluded list. Found by comparing the
+    number of rows with the number of different names. It is on the excluded
+    list, so it disappears in Step 3, where "no name appears twice" is checked.
+19. **One row of the protein file is in neither deCODE list:**
+    `chr18:19870993:C:G`. It is not excluded, and the annotation file has no
+    effect allele frequency for it. Step 3 must keep it visible in its log.
+20. **The three deCODE tables do not cover exactly the same variants.** 45,063
+    variants of the annotation file are not in the PCSK9 file (mostly on
+    chromosomes 16 and 9), and 27,321 entries of the excluded list are not in
+    it either. Reason not known.
+21. **DuckDB changes two kinds of values without a word.** Converting the text
+    `7977.5` to a whole number gives 7978, and converting `5.18e-1390` to a
+    decimal gives 0. Found by testing the installed DuckDB on a tiny made-up
+    file before writing the conversion. The conversion now stops with an error
+    in both cases, and two tests cover it. This mattered: the CAD column
+    `cases` holds decimals in 126,290 rows, so it is stored as a decimal, and
+    the LDL columns `pvalue` (974 rows) and `pvalue_GC` (680 rows) underflow,
+    so they are stored as text.
+22. **DuckDB 2.0 behaves differently from older versions in Python.** A query
+    result no longer has `fetchone()`. Found by the same test. All scripts use
+    `con.execute(...).fetchall()`.
+23. **The column `rsids` of the protein file can hold several rsIDs separated
+    by commas** (1,143,838 rows, for example `rs1000003127,rs756643414`).
+    Searching it with "equals rs..." would miss such rows.
+24. **Chromosome X exists only in the deCODE files.** The LDL and CAD files
+    hold chromosomes 1 to 22. The excluded list has no X either. The LDL file
+    also contains copy-number variants with alleles written like `<CN0>`.
+25. **`make all` stops in Step 1** as long as the row-count check of item 10
+    is recorded there as FAIL. How to record it was still to be decided.

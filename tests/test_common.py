@@ -95,3 +95,89 @@ def test_scan_without_rsid_column(tmp_path):
     result = scan_table(path, rsid="rs111", chromosome="1", position=500,
                         col_chrom="chromosome", col_pos="base_pair_location")
     assert [how for how, row in result["matches"]] == ["position only"]
+
+
+# ---------------------------------------------------------------------------
+# Step 2: conversion to Parquet
+# ---------------------------------------------------------------------------
+
+import duckdb
+import pytest
+
+from common import convert_table
+
+# A made-up table with every quirk met in the real files:
+#   - a missing rsID written as NA
+#   - a position padded with spaces
+#   - chromosome X, which must stay text
+#   - numbers without a leading zero (.5 and -.25)
+#   - a p-value too small for a decimal number (5.18e-1390)
+#   - an allele that contains a quotation mark (must stay an ordinary character)
+QUIRKY = (
+    "rsID\tCHROM\tPOS\tALT\tBETA\tP\tN\n"
+    "rs1\t1\t    10177\tA\t.5\t5.18e-1390\t100\n"
+    "NA\tX\t 55505647\t\"T\t-.25\t0.05\t7977\n"
+)
+QUIRKY_TYPES = {
+    "rsID": "text_or_missing",
+    "CHROM": "text",
+    "POS": "integer",
+    "ALT": "text",
+    "BETA": "decimal",
+    "P": "text",
+    "N": "integer",
+}
+
+
+def convert(tmp_path, text, column_types, missing_text=("NA",)):
+    """Write `text` to a file, convert it, return the rows of the Parquet file."""
+    raw = tmp_path / "raw.txt"
+    raw.write_text(text)
+    out = tmp_path / "out.parquet"
+    con = duckdb.connect()
+    n = convert_table(con, raw, out, column_types, list(missing_text))
+    rows = con.execute(f"SELECT * FROM read_parquet('{out}')").fetchall()
+    types = [r[1] for r in con.execute(f"DESCRIBE SELECT * FROM read_parquet('{out}')").fetchall()]
+    return n, rows, types
+
+
+def test_convert_handles_every_quirk(tmp_path):
+    n, rows, types = convert(tmp_path, QUIRKY, QUIRKY_TYPES)
+    assert n == 2
+    assert types == ["VARCHAR", "VARCHAR", "BIGINT", "VARCHAR", "DOUBLE", "VARCHAR", "BIGINT"]
+    # Row order is kept. None is Python's word for an empty (NULL) value.
+    assert rows == [
+        ("rs1", "1", 10177, "A", 0.5, "5.18e-1390", 100),
+        (None, "X", 55505647, '"T', -0.25, "0.05", 7977),
+    ]
+
+
+def test_convert_stops_on_number_with_decimals_in_integer_column(tmp_path):
+    # Without the guard, 7977.5 would be rounded to 7978 without a word.
+    text = "N\n100\n7977.5\n"
+    with pytest.raises(duckdb.Error, match="not a whole number"):
+        convert(tmp_path, text, {"N": "integer"})
+
+
+def test_convert_stops_on_underflow_in_decimal_column(tmp_path):
+    # Without the guard, 5.18e-1390 would become 0 without a word.
+    text = "P\n0.05\n5.18e-1390\n"
+    with pytest.raises(duckdb.Error, match="too small"):
+        convert(tmp_path, text, {"P": "decimal"})
+
+
+def test_convert_keeps_a_true_zero(tmp_path):
+    # 0.0 is a real zero, not an underflow, and must pass.
+    n, rows, types = convert(tmp_path, "F\n0.0\n0\n1e-5\n", {"F": "decimal"})
+    assert rows == [(0.0,), (0.0,), (0.00001,)]
+
+
+def test_convert_stops_on_text_in_decimal_column(tmp_path):
+    with pytest.raises(duckdb.Error):
+        convert(tmp_path, "BETA\n0.1\nabc\n", {"BETA": "decimal"})
+
+
+def test_convert_turns_missing_marker_into_empty_number(tmp_path):
+    n, rows, types = convert(tmp_path, "BETA\tN\n0.1\tNA\nNA\t5\n",
+                             {"BETA": "decimal", "N": "integer"})
+    assert rows == [(0.1, None), (None, 5)]

@@ -1,0 +1,15 @@
+count,what,genome_build,query
+30831555,protein file: rows,GRCh38,SELECT count(*) FROM pcsk9
+30831554,protein file: different Names,GRCh38,SELECT count(DISTINCT Name) FROM pcsk9
+3725210,excluded list: rows,GRCh38,SELECT count(*) FROM excluded
+3725209,excluded list: different Names,GRCh38,SELECT count(DISTINCT Name) FROM excluded
+27178728,annotation file: rows,GRCh38,SELECT count(*) FROM annotation
+27178728,annotation file: different Names,GRCh38,SELECT count(DISTINCT Name) FROM annotation
+3697889,protein file rows whose Name is in the excluded list,GRCh38,SELECT count(*) FROM pcsk9 WHERE Name IN (SELECT Name FROM excluded)
+27133666,protein file rows whose Name is NOT in the excluded list,GRCh38,SELECT count(*) FROM pcsk9 WHERE Name NOT IN (SELECT Name FROM excluded)
+27321,excluded list rows whose Name is NOT in the protein file,GRCh38,SELECT count(*) FROM excluded WHERE Name NOT IN (SELECT Name FROM pcsk9)
+0,annotation rows whose Name is in the excluded list,GRCh38,SELECT count(*) FROM annotation WHERE Name IN (SELECT Name FROM excluded)
+45063,annotation rows whose Name is NOT in the protein file,GRCh38,SELECT count(*) FROM annotation WHERE Name NOT IN (SELECT Name FROM pcsk9)
+1,protein file rows that are in neither the excluded list nor the annotation file,GRCh38,SELECT count(*) FROM pcsk9 WHERE Name NOT IN (SELECT Name FROM excluded) AND Name NOT IN (SELECT Name FROM annotation)
+27133665,protein file rows not in the excluded list and in the annotation file,GRCh38,SELECT count(*) FROM pcsk9 WHERE Name NOT IN (SELECT Name FROM excluded) AND Name IN (SELECT Name FROM annotation)
+27200000,variants tested according to the paper,GRCh38,"config.yaml, Ferkingstad 2021"

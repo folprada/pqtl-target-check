@@ -1,0 +1,15 @@
+check,our_value,outside_value,source,result
+Rows in pcsk9_raw.parquet,30831555,30831555,"line count of the raw file, step 1",PASS
+Column types in pcsk9_raw.parquet,12 of 12 as declared,all as declared,config.yaml,PASS
+Rows in annotation_raw.parquet,27178728,27178728,"line count of the raw file, step 1",PASS
+Column types in annotation_raw.parquet,7 of 7 as declared,all as declared,config.yaml,PASS
+Rows in excluded_raw.parquet,3725210,3725210,"line count of the raw file, step 1",PASS
+Column types in excluded_raw.parquet,6 of 6 as declared,all as declared,config.yaml,PASS
+Rows in ldl_raw.parquet,47006483,47006483,"line count of the raw file, step 1",PASS
+Column types in ldl_raw.parquet,14 of 14 as declared,all as declared,config.yaml,PASS
+Rows in cad_raw.parquet,20073070,20073070,"line count of the raw file, step 1",PASS
+Column types in cad_raw.parquet,22 of 22 as declared,all as declared,config.yaml,PASS
+Row of rs11591147 in pcsk9_raw.parquet equals the raw row,"1 row, all compared values equal","1 row, all compared values equal",raw row saved in step 1 (step1_variant_rows.csv),PASS
+Row of rs11591147 in annotation_raw.parquet equals the raw row,"1 row, all compared values equal","1 row, all compared values equal",raw row saved in step 1 (step1_variant_rows.csv),PASS
+Row of rs11591147 in ldl_raw.parquet equals the raw row,"1 row, all compared values equal","1 row, all compared values equal",raw row saved in step 1 (step1_variant_rows.csv),PASS
+Row of rs11591147 in cad_raw.parquet equals the raw row,"1 row, all compared values equal","1 row, all compared values equal",raw row saved in step 1 (step1_variant_rows.csv),PASS
