@@ -3,8 +3,8 @@
 import numpy as np
 import pytest
 
-from stats import (chromosome_offsets, expected_neglog10_p, genomic_lambda,
-                   neglog10_p_from_z, qq_points)
+from stats import (chromosome_offsets, confidence_interval, expected_neglog10_p,
+                   f_statistic, genomic_lambda, neglog10_p_from_z, qq_points, wald_ratio)
 
 
 def test_pvalue_easy_case():
@@ -86,3 +86,40 @@ def test_qq_points_thins_a_large_table_without_changing_values():
 def test_chromosome_offsets():
     offsets = chromosome_offsets({"chr1": 100, "chr2": 50, "chrX": 30})
     assert offsets == {"chr1": 0, "chr2": 100, "chrX": 150}
+
+
+def test_f_statistic():
+    # beta 0.5, SE 0.05: z = 10, F = 100.
+    assert f_statistic(0.5, 0.05) == pytest.approx(100.0)
+    assert f_statistic(-0.5, 0.05) == pytest.approx(100.0)       # the sign does not matter
+
+
+def test_wald_ratio_hand_example():
+    # Outcome effect 0.2 (SE 0.02), exposure effect 0.5 (SE 0.05).
+    # ratio = 0.2 / 0.5 = 0.4
+    # se^2  = 0.02^2 / 0.5^2 + 0.2^2 * 0.05^2 / 0.5^4
+    #       = 0.0004 / 0.25  + 0.04 * 0.0025 / 0.0625
+    #       = 0.0016 + 0.0016 = 0.0032        se = 0.05657
+    ratio, se = wald_ratio(0.2, 0.02, 0.5, 0.05)
+    assert ratio == pytest.approx(0.4)
+    assert se == pytest.approx(0.05657, abs=0.00001)
+
+
+def test_wald_ratio_does_not_depend_on_the_allele_counted():
+    # Counting the other allele flips the sign of both effects. Their ratio,
+    # and its standard error, must stay the same.
+    assert wald_ratio(-0.2, 0.02, -0.5, 0.05) == wald_ratio(0.2, 0.02, 0.5, 0.05)
+
+
+def test_wald_ratio_with_an_exact_exposure_effect():
+    # If the exposure effect had no uncertainty, only the first part remains:
+    # se = 0.02 / 0.5 = 0.04.
+    ratio, se = wald_ratio(0.2, 0.02, 0.5, 0.0)
+    assert se == pytest.approx(0.04)
+
+
+def test_confidence_interval():
+    # 0.4 plus and minus 1.96 * 0.05657 = 0.4 -/+ 0.1109
+    low, high = confidence_interval(0.4, 0.05657)
+    assert low == pytest.approx(0.2891, abs=0.0001)
+    assert high == pytest.approx(0.5109, abs=0.0001)

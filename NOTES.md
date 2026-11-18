@@ -399,3 +399,54 @@ would deCODE do? What was checked, and what came out:
     escholarship.org, discovery.ucl.ac.uk and handls.nih.gov, whose text was
     extracted with a small Python package (pypdf) installed in a throw-away
     environment outside the project. It is not a requirement of the project.
+
+## Step 9, the MR estimate (18 Nov 2026)
+
+69. **The main result.** Per 1 mmol/L lower LDL cholesterol reached through
+    PCSK9, the odds ratio of coronary artery disease is 0.51 (95% CI 0.46 to
+    0.58), from the single variant rs11591147. In the unit of the LDL file it
+    is 0.56 (0.51 to 0.62) per 1 SD lower LDL. Published genetic studies give
+    0.44, 0.53 and 0.60 per 1 mmol/L; our interval lies inside that range.
+    Both F-statistics are far above 10 (529 for PCSK9, 6,389 for LDL).
+70. **The size of 1 SD of LDL in mmol/L is an assumption, and it moves the
+    result.** With 0.87 mmol/L (the SD of LDL in UK Biobank, Richardson 2020)
+    the odds ratio is 0.51; with 1.0 it is 0.56; with 0.78 it is 0.48. The
+    value 0.78 comes from this variant itself: a published study measured its
+    effect on LDL as -0.34 mmol/L per allele (Schmidt 2019), and the LDL file
+    gives -0.434 SD, so 1 SD stands for 0.78 mmol/L as far as this variant
+    goes. All three stay within the guide's 0.4 to 0.6. The main result uses
+    0.87 because the plan fixed it before any estimate was made.
+71. **The guide's sentence says published studies give "0.44 to 0.53".** With
+    the study found in Step 8 that used rs11591147 alone (Lotta 2016, 0.60)
+    the range is 0.44 to 0.60. The filled-in sentence uses the wider range.
+72. **One number of the FOURIER conversion could not be confirmed.** The
+    guide converts the trial's hazard ratio 0.85 with an LDL reduction of
+    56 mg/dL. The trial's abstract confirms the hazard ratio, the 59% and
+    the medians (92 to 30 mg/dL, a difference of 62), but not the 56, and the
+    full text is behind a login. With 62 instead of 56 the result per
+    1 mmol/L is 0.90 instead of 0.89. A pooled estimate of PCSK9 inhibitor
+    trials printed in Schmidt 2019 is also 0.90, so the comparison does not
+    depend on this number.
+73. **The rows of the forest plot are not like for like.** Ours is coronary
+    artery disease; Lotta is coronary artery disease; Schmidt is heart
+    attack; Ference is a set of cardiovascular events; FOURIER is a hazard
+    ratio for a combined end point in patients who already had the disease.
+    The plot says so in each row's label.
+74. **Why the estimate per SD of PCSK9 is the weaker one.** Per 1 SD lower
+    measured PCSK9 the odds ratio is 0.75. But "1 SD of PCSK9" depends on the
+    measuring method: the same allele is -0.89 SD with aptamers and -1.15 SD
+    with antibodies (Step 6). Scaling by LDL avoids that, which is the
+    guide's reason for making ratio 3 the main result.
+75. **What the confidence interval leaves out.** The standard error treats
+    the LDL estimate and the CAD estimate as coming from different people.
+    They do not fully: UK Biobank is in both, and deCODE is inside the CAD
+    meta-analysis (items 8 and 65). The interval also contains no uncertainty
+    about the SD to mmol/L conversion.
+76. **One variant means no test of the main MR assumption.** That the allele
+    affects heart disease only through PCSK9 and LDL cannot be tested with a
+    single instrument; the usual tests need many. For a variant that changes
+    the protein itself the assumption is reasonable, and that is all that
+    can be said.
+77. **All of the guide's own conversions were reproduced in code**: Ference
+    0.81 per 10 mg/dL gives 0.44 (0.31 to 0.64) per 1 mmol/L, which is also
+    what Schmidt 2019 prints; FOURIER gives 0.89; Schmidt per allele 0.81.

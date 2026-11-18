@@ -49,6 +49,23 @@ checks:
   allele_freq_max: 0.02
   # Step 8: our own -log10 p (from beta and SE) against each file's own value.
   neglog10p_relative_tolerance: 0.01
+  # Step 9: an instrument needs an F-statistic above 10 (rule of thumb).
+  min_f_statistic: 10
+  # Step 9: the odds ratio per 1 mmol/L lower LDL "should land somewhere near
+  # 0.4 to 0.6" (the plan). Fixed by the plan, before the estimate was made.
+  mr_odds_ratio_min: 0.4
+  mr_odds_ratio_max: 0.6
+
+mr:
+  # 1 mmol/L of LDL cholesterol is this many mg/dL (the plan).
+  mg_dl_per_mmol_l: 38.67
+  # The LDL file gives effects in SD of LDL. To speak of mmol/L, 1 SD must be
+  # given a size in mmol/L. This is an assumption, not a measurement of ours.
+  # Main value: the SD of LDL in UK Biobank, 0.87 mmol/L (Richardson et al.,
+  # PLOS Medicine 2020, doi 10.1371/journal.pmed.1003062: "LDL cholesterol
+  # 3.57 (0.87) mmol/L"). The plan asks to show 1.0 as well.
+  mmol_l_per_sd_main: 0.87
+  mmol_l_per_sd_other: [1.0]
 
 significance:
   # Genome-wide significance as used in the paper: 0.05 / 27.2 million tests.
@@ -135,6 +152,47 @@ outside_values:
     # Two results of other studies that this paper quotes, per 1 mmol/L lower LDL:
     quoted_lotta_rs11591147_mi_odds_ratio: 0.60        # 95% CI 0.48 to 0.75
     quoted_ference_mi_odds_ratio: 0.44                 # 95% CI 0.31 to 0.64
+    # Meta-analysis of PCSK9 inhibitor drug trials in the same paper, heart
+    # attack, per 1 mmol/L lower LDL: 0.90 (95% CI 0.86 to 0.93).
+    trials_mi_odds_ratio_per_mmol_lower_ldl: 0.90
+    trials_mi_odds_ratio_per_mmol_lower_ldl_ci: [0.86, 0.93]
+    quoted_lotta_rs11591147_mi_odds_ratio_ci: [0.48, 0.75]
+    quoted_ference_mi_odds_ratio_ci: [0.31, 0.64]
+  ference_2016:
+    what: >
+      seven PCSK9 variants as a score, 112,772 people, 14,120 cardiovascular
+      events; Ference et al., New England Journal of Medicine 2016
+    source: https://pubmed.ncbi.nlm.nih.gov/27959767/
+    source_note: abstract, read through the PubMed web service
+    odds_ratio_per_10_mg_dl_lower_ldl: 0.81
+    odds_ratio_per_10_mg_dl_lower_ldl_ci: [0.74, 0.89]
+    t2dm_odds_ratio_per_10_mg_dl_lower_ldl: 1.11      # type 2 diabetes, for step 10
+    t2dm_odds_ratio_per_10_mg_dl_lower_ldl_ci: [1.04, 1.19]
+  fourier_2017:
+    what: >
+      the drug trial: evolocumab against placebo in 27,564 patients, median
+      follow-up 2.2 years; Sabatine et al., New England Journal of Medicine 2017
+    source: https://pubmed.ncbi.nlm.nih.gov/28304224/
+    source_note: >
+      abstract, read through the PubMed web service. The abstract confirms the
+      hazard ratios, the 59% and the medians (92 to 30 mg/dL). The absolute
+      reduction of 56 mg/dL is from the plan and could not be confirmed
+      (the full text is behind a login).
+    hazard_ratio_primary_end_point: 0.85
+    hazard_ratio_primary_end_point_ci: [0.79, 0.92]
+    hazard_ratio_key_secondary_end_point: 0.80
+    hazard_ratio_key_secondary_end_point_ci: [0.73, 0.88]
+    ldl_reduction_mg_dl_guide: 56
+    ldl_median_baseline_mg_dl: 92
+    ldl_median_on_treatment_mg_dl: 30
+    follow_up_years: 2.2
+  # The three conversions as the plan states their results. Step 9 redoes
+  # each one in code and compares.
+  guide_conversions:
+    ference_per_mmol: 0.44
+    ference_per_mmol_ci: [0.31, 0.64]
+    fourier_per_mmol: 0.89
+    schmidt_per_allele: 0.81
   glgc_2021:
     what: the cholesterol study behind the LDL file, Graham et al., Nature 2021
     source: https://doi.org/10.1038/s41586-021-04064-3

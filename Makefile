@@ -9,9 +9,9 @@
 
 PYTHON ?= python
 
-.PHONY: all test step1 step2 step3 step4 step5 step6 step7 step8
+.PHONY: all test step1 step2 step3 step4 step5 step6 step7 step8 step9
 
-all: step1 step2 step3 step4 step5 step6 step7 step8
+all: step1 step2 step3 step4 step5 step6 step7 step8 step9
 
 test:
 	$(PYTHON) -m pytest -q
@@ -52,3 +52,7 @@ step7:
 # Step 8. The same variant in the cholesterol and heart-disease files.
 step8:
 	$(PYTHON) src/08_harmonise.py
+
+# Step 9. The Mendelian randomization estimate and the forest plot.
+step9:
+	$(PYTHON) src/09_mr.py

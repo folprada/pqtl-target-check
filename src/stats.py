@@ -87,3 +87,46 @@ def chromosome_offsets(lengths):
         offsets[chromosome] = start
         start += length
     return offsets
+
+
+def f_statistic(beta, se):
+    """Return the F-statistic of an instrument: (beta / SE) squared.
+
+    It says how strongly the variant is tied to the exposure. Above 10 is the
+    usual minimum for Mendelian randomization; a weak instrument makes the
+    Wald ratio unreliable, because it divides by a number that is nearly zero.
+    """
+    return (beta / se) ** 2
+
+
+def wald_ratio(beta_outcome, se_outcome, beta_exposure, se_exposure):
+    """Return the Wald ratio and its standard error, as (ratio, se).
+
+    The Wald ratio is the simplest Mendelian randomization estimate:
+
+        ratio = effect of the variant on the outcome
+                / effect of the variant on the exposure
+
+    It answers: how much does the outcome change per 1 unit of the exposure,
+    if the variant acts on the outcome only through the exposure.
+
+    Both effects are estimates with their own uncertainty. The standard error
+    of their ratio follows from the "delta method" (the plan, step 9):
+
+        se = sqrt( se_out^2 / beta_exp^2  +  beta_out^2 * se_exp^2 / beta_exp^4 )
+
+    The first part is the uncertainty of the outcome effect, the second that
+    of the exposure effect. The formula treats the two estimates as
+    independent, which holds when they come from different people.
+    """
+    ratio = beta_outcome / beta_exposure
+    se = np.sqrt(se_outcome ** 2 / beta_exposure ** 2
+                 + beta_outcome ** 2 * se_exposure ** 2 / beta_exposure ** 4)
+    return float(ratio), float(se)
+
+
+def confidence_interval(estimate, se, level=0.95):
+    """Return (low, high): the estimate plus and minus 1.96 standard errors
+    for the usual 95% level."""
+    distance = norm.ppf(0.5 + level / 2) * se
+    return float(estimate - distance), float(estimate + distance)

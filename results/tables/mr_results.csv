@@ -1,0 +1,7 @@
+estimate,exposure,outcome,per,value,se,ci_low,ci_high,value_is,odds_ratio,odds_ratio_ci_low,odds_ratio_ci_high,instrument,effect_allele,genome_builds_of_sources,note
+1. LDL per 1 SD lower PCSK9,pcsk9,ldl,1 SD lower PCSK9,-0.485988,0.021982,-0.529071,-0.442905,SD of the outcome,,,,rs11591147,T,pcsk9 GRCh38; ldl GRCh37; cad GRCh37,
+2. CAD per 1 SD lower PCSK9,pcsk9,cad,1 SD lower PCSK9,-0.281643,0.028182,-0.336878,-0.226407,log odds,0.7545,0.714,0.7974,rs11591147,T,pcsk9 GRCh38; ldl GRCh37; cad GRCh37,
+3. CAD per 1 SD lower LDL,ldl,cad,1 SD lower LDL,-0.579525,0.052733,-0.68288,-0.47617,log odds,0.5602,0.5052,0.6212,rs11591147,T,pcsk9 GRCh38; ldl GRCh37; cad GRCh37,"main result, in the unit of the LDL file"
+3a. CAD per 1 mmol/L lower LDL (1 SD = 0.87 mmol/L),ldl,cad,1 mmol/L lower LDL,-0.666121,0.060613,-0.78492,-0.547322,log odds,0.5137,0.4562,0.5785,rs11591147,T,pcsk9 GRCh38; ldl GRCh37; cad GRCh37,main result per mmol/L; 1 SD of LDL in UK Biobank (Richardson 2020)
+3b. CAD per 1 mmol/L lower LDL (1 SD = 1.0 mmol/L),ldl,cad,1 mmol/L lower LDL,-0.579525,0.052733,-0.68288,-0.47617,log odds,0.5602,0.5052,0.6212,rs11591147,T,pcsk9 GRCh38; ldl GRCh37; cad GRCh37,sensitivity: another size of 1 SD (the plan)
+3c. CAD per 1 mmol/L lower LDL (1 SD = 0.78 mmol/L),ldl,cad,1 mmol/L lower LDL,-0.739229,0.067265,-0.871066,-0.607392,log odds,0.4775,0.4185,0.5448,rs11591147,T,pcsk9 GRCh38; ldl GRCh37; cad GRCh37,"sensitivity: 1 SD implied by the published effect of this allele on LDL, -0.34 mmol/L (Schmidt 2019), against our -0.4337 SD"
