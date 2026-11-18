@@ -54,6 +54,46 @@ loci:
   # 10.1101/2023.12.05.23299535). Step 5 reports what our file says about them.
   named_by_independent_study: [rs11591147, rs472495, rs505151, rs58255540]
 
+verification:
+  # Step 6 compares our numbers with the paper's Supplementary Table 2.
+  # The paper prints beta with 2 decimals and MAF in percent with 2 decimals.
+  # Two of the paper's 15 rows had been seen before these tolerances were set
+  # (rs11591147: equal; rs58255540: -log10 p 6.94 against our 6.78).
+  beta_tolerance: 0.02                  # absolute difference in beta
+  neglog10p_relative_tolerance: 0.05    # 5% of the paper's -log10 p
+  maf_percent_tolerance: 0.02           # percentage points
+
+# Numbers published by others. They are typed here by hand from the source
+# named with each one, and serve only as the "outside value" of a check.
+# They are never a result of ours. Each was read at its source on 18 Nov 2026.
+outside_values:
+  ukb_olink:
+    what: PCSK9 measured with antibodies (Olink) in UK Biobank, 34,090 people
+    rsid: rs11591147
+    effect_allele: T
+    other_allele: G
+    beta: -1.15328
+    se: 0.0277856
+    neglog10p: 375.816
+    effect_allele_freq: 0.0176885
+    source: https://rstudio-pubs-static.s3.amazonaws.com/1236095_a168d42b2aa34344a8553e75e6116f14.html
+    source_note: >
+      worked example that prints the row of the UK Biobank summary statistics
+      file (Sun et al. 2023, Nature, doi 10.1038/s41586-023-06592-6)
+  pott_2022:
+    what: >
+      meta-analysis of PCSK9 levels in up to 12,721 Europeans, measured mostly
+      with standard immunoassays (one cohort with Olink); beta on the log scale
+    source: https://doi.org/10.1093/hmg/ddab279
+    source_note: Pott et al., Human Molecular Genetics 2022, Table 1 (univariate beta)
+    lead_variants:
+      - {rsid: rs11591147, effect_allele: T, other_allele: G, beta: -0.293, region: PCSK9}
+      - {rsid: rs2495477, effect_allele: G, other_allele: A, beta: -0.046, region: PCSK9}
+      - {rsid: rs11206510, effect_allele: C, other_allele: T, beta: -0.048, region: PCSK9}
+      - {rsid: rs673548, effect_allele: A, other_allele: G, beta: 0.036, region: APOB}
+      - {rsid: rs58542926, effect_allele: T, other_allele: C, beta: -0.048, region: 19p13.11 (TM6SF2)}
+      - {rsid: rs71180459, effect_allele: T, other_allele: TG, beta: 0.040, region: 19q13.41}
+
 plots:
   # The seed makes the "random" choice of points the same on every run.
   random_seed: 20261118

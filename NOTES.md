@@ -261,3 +261,58 @@ would deCODE do? What was checked, and what came out:
     error deCODE's readme describes for variants with more than two alleles.
     The annotation file has the corrected other allele `!`, and `loci.csv`
     uses that.
+
+## Step 6, check against three outside sources (18 Nov 2026)
+
+48. **Every one of the paper's 15 associations for PCSK9 is in our file with
+    the same numbers.** Same sign for the same allele in 15 of 15, beta within
+    0.02 in 15 of 15, -log10 p within 5% in 15 of 15, MAF within 0.02
+    percentage points in 15 of 15 (`results/tables/step6_paper_comparison.csv`).
+    The largest difference in -log10 p is for rs58255540: 6.78 against the
+    paper's 6.94, which is 2.3%. The paper's 7 trans lead variants are all
+    lead variants of our loci.
+49. **The paper gives two versions of each number, "adj." and "unadj.".** Our
+    values are closer to "unadj." in 15 of 15 rows, so that is the version
+    that matches the public file. "adj." is presumably the value after
+    adjusting for the other signals of the region. The Methods must confirm
+    the wording.
+50. **The tolerances were not set blind.** Two of the 15 rows had been seen
+    before the tolerances (0.02 for beta, 5% for -log10 p) were written into
+    config.yaml: rs11591147 and rs58255540. Stated so that the check is not
+    oversold.
+51. **Both outside numbers of the plan were confirmed at their sources.**
+    UK Biobank (antibodies, Olink): T allele of rs11591147, beta -1.15328,
+    SE 0.0277856, -log10 p 375.816, frequency 0.0176885, N 34,090. Pott 2022
+    (Hum Mol Genet, Table 1): T allele, beta -0.293, frequency 0.014. The
+    guide called the second study "ordinary immunoassays"; in fact one of its
+    five cohorts used Olink, and its beta is on the log scale, not in SD. Only
+    the direction is compared. The PMC page of that paper does not open for
+    scripts; the text was read from the copy at escholarship.org.
+52. **Three measuring methods agree on the direction.** T allele of
+    rs11591147: -0.89 SD with aptamers (deCODE), -1.15 SD with antibodies
+    (UK Biobank), -0.29 on the log scale with mostly lab immunoassays (Pott).
+    This is the answer to the worry that R46L only changes how well the
+    aptamer binds (an epitope effect).
+53. **A matching bug, caught by an empty result.** The first run said two of
+    Pott's variants were "not found" in our file. They are there: deCODE
+    writes rs58542926 as `TGGAGC.../CGGAGC...` (a long tail shared by both
+    alleles) where Pott writes T/C, and rs71180459 as `TGGG/TGGGG` where Pott
+    writes T/TG. Found by searching the file for the rsID directly. Fixed by
+    bringing a pair of alleles to its shortest form before comparing
+    (`trim_shared_letters`, with tests). Lesson for Step 8: compare alleles
+    only after writing them the same way.
+54. **Pott's loci in our file.** Of Pott's six lead variants, three pass our
+    significance line and all three have the same direction: rs11591147 and
+    rs2495477 at PCSK9, and rs58542926 at TM6SF2 (in our locus 9). Two more
+    have the same direction but do not pass the line (rs11206510 at PCSK9,
+    -log10 p 6.24; rs673548 at APOB, 6.92; our APOB locus has another lead).
+    One is not seen at all in our file: rs71180459 at 19q13.41 (-log10 p 0.31,
+    opposite sign). Reported as information, not hidden.
+55. **Our seven loci that the paper does not list** stay unexplained in the
+    strict sense. `step6_our_loci_vs_paper.csv` gives a likely explanation for
+    each, but the proof would need the correlations between variants in
+    Icelanders. One detail: our locus 3 is led by rs547260049 with -log10 p
+    67.5, far stronger than the paper's signal in the same window
+    (rs768190892, 13.4), yet the paper does not list it. A variant that strong
+    disappears only if another one explains it, which fits the reading that
+    it travels with R46L (both have a frequency near 1%).

@@ -1,0 +1,19 @@
+check,our_value,outside_value,source,result
+The lead variant of our cis locus is the paper's first-ranked cis signal,rs11591147 (chr1:55039974),rs11591147 (chr1:55039974),"Ferkingstad 2021, Supplementary Table 2",PASS
+Cis lead variant: beta per copy of the same allele,-0.8924 per T,-0.89 per T (within 0.02),"Ferkingstad 2021, Supplementary Table 2",PASS
+Cis lead variant: -log10 p,116.39957,116.4 (within 5%),"Ferkingstad 2021, Supplementary Table 2",PASS
+"Cis lead variant: frequency of the rarer allele, in percent",1.208,1.21 (within 0.02),"Ferkingstad 2021, Supplementary Table 2",PASS
+The paper's associations are found in our QC file,15 of 15,15 of 15,"Ferkingstad 2021, Supplementary Table 2",PASS
+Beta has the same sign as in the paper (same allele),15 of 15,15 of 15,"Ferkingstad 2021, Supplementary Table 2",PASS
+Beta agrees with the paper's unadjusted beta within 0.02,15 of 15,15 of 15,"Ferkingstad 2021, Supplementary Table 2",PASS
+-log10 p agrees with the paper's unadjusted value within 5%,15 of 15,15 of 15,"Ferkingstad 2021, Supplementary Table 2",PASS
+MAF agrees with the paper within 0.02 percentage points,15 of 15,15 of 15,"Ferkingstad 2021, Supplementary Table 2",PASS
+The paper's trans lead variants are lead variants of our loci,7 of 7,7 of 7,"Ferkingstad 2021, Supplementary Table 2",PASS
+Our -log10 p is closer to the paper's unadjusted than to its adjusted value,15 of 15 rows,,"Ferkingstad 2021, Supplementary Table 2",INFO
+cis/trans label by our 1 Mb rule equals the paper's label,14 of 15 rows,,"Ferkingstad 2021, Supplementary Table 2",INFO
+Start of the PCSK9 gene,chr1:55039445 (gencodeV50),chr1:55039475,"Ferkingstad 2021, Supplementary Table 2, column TSS (prot.)",INFO
+Number of signals,"15 loci by distance: 1 cis, 14 others","15 associations: 8 cis in one region, 7 trans","Ferkingstad 2021, Supplementary Table 2",INFO
+Our loci whose lead variant is also a lead variant in the paper,8 of 15; the others are listed with a likely explanation in step6_our_loci_vs_paper.csv,,"Ferkingstad 2021, Supplementary Table 2",INFO
+Direction of the T allele of rs11591147 on PCSK9: negative in all three methods,"-0.8924 SD (SomaScan aptamer, deCODE)","-1.15328 (UK Biobank, antibodies (Olink)); -0.293 (Pott 2022, mostly standard immunoassays)","UK Biobank file (Sun 2023) and Pott 2022, Table 1; see config.yaml",PASS
+Pott 2022 lead variants that pass our significance line have the same direction,"3 of 3: rs11591147 (PCSK9), rs2495477 (PCSK9), rs58542926 (19p13.11 (TM6SF2))",3 of 3,"Pott 2022, Table 1",PASS
+Pott 2022 lead variants that do not pass our significance line,"rs11206510 (PCSK9): -log10 p 6.23935, same direction yes; rs673548 (APOB): -log10 p 6.92372, same direction yes; rs71180459 (19q13.41): -log10 p 0.31061, same direction no",,"Pott 2022, Table 1",INFO

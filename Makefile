@@ -9,9 +9,9 @@
 
 PYTHON ?= python
 
-.PHONY: all test step1 step2 step3 step4 step5
+.PHONY: all test step1 step2 step3 step4 step5 step6
 
-all: step1 step2 step3 step4 step5
+all: step1 step2 step3 step4 step5 step6
 
 test:
 	$(PYTHON) -m pytest -q
@@ -40,3 +40,7 @@ step4:
 # Step 5. Find the signals: loci, cis or trans, nearest gene.
 step5:
 	$(PYTHON) src/05_loci.py
+
+# Step 6. Check the pQTL result against the paper and two other methods.
+step6:
+	$(PYTHON) src/06_verify_pqtl.py

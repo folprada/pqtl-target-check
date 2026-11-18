@@ -193,3 +193,24 @@ def scan_table(path, rsid, chromosome, position, col_chrom, col_pos, col_rsid=No
         "first_rows": first_rows,
         "matches": matches,
     }
+
+
+def read_excel_sheet(path, sheet, header_row):
+    """Read one sheet of an Excel file as a list of dictionaries.
+
+    `header_row` is the row number (1 = first row) that holds the column
+    names. Line breaks and repeated spaces inside a column name are turned
+    into single spaces, so "MAF\n(%)" becomes "MAF (%)". Rows after the header
+    that are completely empty are skipped. Returns (column names, rows).
+    """
+    import openpyxl
+
+    workbook = openpyxl.load_workbook(path, read_only=True)
+    rows = workbook[sheet].iter_rows(min_row=header_row, values_only=True)
+    header = [" ".join(str(cell).split()) if cell is not None else "" for cell in next(rows)]
+    table = []
+    for row in rows:
+        if all(cell is None for cell in row):
+            continue
+        table.append(dict(zip(header, row)))
+    return header, table

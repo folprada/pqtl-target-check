@@ -1,0 +1,8 @@
+method,rsid,region,outside_effect_allele,outside_other_allele,outside_beta,source,matched_in_our_qc_file,our_variant,genome_build,our_alleles_in_shortest_form,our_beta_for_the_same_allele,our_minus_log10_p,significant_in_our_file,in_our_locus,same_direction
+"UK Biobank, antibodies (Olink)",rs11591147,PCSK9,T,G,-1.15328,https://rstudio-pubs-static.s3.amazonaws.com/1236095_a168d42b2aa34344a8553e75e6116f14.html,yes,chr1:55039974:T:G,GRCh38,T/G,-0.8924,116.39957,yes,1,yes
+"Pott 2022, mostly standard immunoassays",rs11591147,PCSK9,T,G,-0.293,https://doi.org/10.1093/hmg/ddab279,yes,chr1:55039974:T:G,GRCh38,T/G,-0.8924,116.39957,yes,1,yes
+"Pott 2022, mostly standard immunoassays",rs2495477,PCSK9,G,A,-0.046,https://doi.org/10.1093/hmg/ddab279,yes,chr1:55052794:G:A,GRCh38,G/A,-0.1408,61.1387,yes,1,yes
+"Pott 2022, mostly standard immunoassays",rs11206510,PCSK9,C,T,-0.048,https://doi.org/10.1093/hmg/ddab279,yes,chr1:55030366:C:T,GRCh38,C/T,-0.0543,6.23935,no,,yes
+"Pott 2022, mostly standard immunoassays",rs673548,APOB,A,G,0.036,https://doi.org/10.1093/hmg/ddab279,yes,chr2:21014672:A:G,GRCh38,A/G,0.0516,6.92372,no,,yes
+"Pott 2022, mostly standard immunoassays",rs58542926,19p13.11 (TM6SF2),T,C,-0.048,https://doi.org/10.1093/hmg/ddab279,yes,chr19:19268740:TGGAGCTGTATTTGCCTTCCATGGTGCA:CGGAGCTGTATTTGCCTTCCATGGTGCA,GRCh38,T/C,-0.1098,11.84466,yes,9,yes
+"Pott 2022, mostly standard immunoassays",rs71180459,19q13.41,T,TG,0.04,https://doi.org/10.1093/hmg/ddab279,yes,chr19:52412711:TGGG:TGGGG,GRCh38,T/TG,-0.0102,0.31061,no,,no

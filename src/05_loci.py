@@ -9,6 +9,7 @@
 Reads data/interim/pcsk9_qc.parquet (step 3) and the paper's Excel file.
 Writes, in results/tables/:
   loci.csv                    one row per locus (the result of this step)
+  step5_locus_members.csv     every significant variant with the locus it belongs to
   step5_gene_position.csv     where the protein's gene sits (saved answer of UCSC)
   step5_nearest_genes.csv     nearest gene per lead variant (saved answers of UCSC)
   step5_named_variants.csv    the four variants named by an independent study
@@ -266,6 +267,25 @@ for number, locus in enumerate(loci, start=1):
           f"{len(members):>3} variants")
 write_table(tables_dir / "loci.csv", locus_rows)
 print(f"Wrote {tables_dir / 'loci.csv'} ({len(locus_rows)} rows)")
+
+# Which significant variant belongs to which locus (used by later steps).
+member_rows = []
+for number, locus in enumerate(loci, start=1):
+    for v in sorted(locus["members"], key=lambda v: (v["pos"], v["name"])):
+        member_rows.append({
+            "locus": number,
+            "variant": v["name"],
+            "rsid": v["rsids"] or "",
+            "chromosome": v["chrom"],
+            "position": v["pos"],
+            "genome_build": genome_build,
+            "effect_allele": v["effectAllele"],
+            "beta": v["Beta"],
+            "minus_log10_p": v["neglog10p"],
+            "is_lead_variant": "yes" if v["name"] == locus["lead"]["name"] else "no",
+        })
+write_table(tables_dir / "step5_locus_members.csv", member_rows)
+print(f"Wrote {tables_dir / 'step5_locus_members.csv'} ({len(member_rows)} rows)")
 
 # ---------------------------------------------------------------------------
 # 7. Checks and small tables
