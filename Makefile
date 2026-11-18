@@ -3,15 +3,16 @@
 # Use:   mamba activate pqtl      (once per terminal)
 #        make step1               (run one step)
 #        make test                (run the tests)
+#        make verification        (write VERIFICATION.md from the check tables)
 #
 # PYTHON can be replaced on the command line, for example:
 #        make step1 PYTHON=~/miniforge3/envs/pqtl/bin/python
 
 PYTHON ?= python
 
-.PHONY: all test step1 step2 step3 step4 step5 step6 step7 step8 step9
+.PHONY: all test step1 step2 step3 step4 step5 step6 step7 step8 step9 verification
 
-all: step1 step2 step3 step4 step5 step6 step7 step8 step9
+all: step1 step2 step3 step4 step5 step6 step7 step8 step9 verification
 
 test:
 	$(PYTHON) -m pytest -q
@@ -56,3 +57,8 @@ step8:
 # Step 9. The Mendelian randomization estimate and the forest plot.
 step9:
 	$(PYTHON) src/09_mr.py
+
+# VERIFICATION.md: the fourteen checks of the plan, filled in from the check
+# tables of steps 1 to 9. Also runs the tests.
+verification:
+	$(PYTHON) src/make_verification.py

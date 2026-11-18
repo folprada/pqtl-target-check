@@ -450,3 +450,142 @@ would deCODE do? What was checked, and what came out:
 77. **All of the guide's own conversions were reproduced in code**: Ference
     0.81 per 10 mg/dL gives 0.44 (0.31 to 0.64) per 1 mmol/L, which is also
     what Schmidt 2019 prints; FOURIER gives 0.89; Schmidt per allele 0.81.
+
+## Second review, and VERIFICATION.md (18 Nov 2026)
+
+78. **How the second review was done.** The plan asks for a second review
+    that starts fresh. It began from the code, `config.yaml`, the tests and
+    the result tables alone, with read-only access to the data and without
+    these notes, the plan or the git history, so that it would not simply
+    repeat the explanations given here. Its task: look for a flipped effect
+    allele, mixed genome builds and mixed units, then for anything else that
+    makes a number wrong or a check worthless, and recompute the main numbers
+    with fresh code. No file was changed during the review. Each finding
+    below was afterwards checked against the data or the code before it was
+    written here. Limit: it is a check for mistakes in the code and the
+    numbers, not an expert's judgement of the method.
+79. **None of the three classic errors was found.** The review's evidence:
+    - Effect allele: the raw rows of all three files count T (frequency 1.2%
+      to 1.6%). It also tested the meaning of the allele columns on variants
+      whose direction is well known (for example rs7412 and rs429358 in APOE,
+      rs10455872 in LPA): all had the known direction in the LDL and CAD
+      files.
+    - Genome build: each file is asked at the position of its own build; at
+      the position of the other build the LDL and CAD files hold an unrelated
+      variant. The gene coordinates are GRCh38, like deCODE's positions.
+    - Units: the CAD beta equals ln(odds_ratio) across chromosome 1; the LDL
+      and protein betas behave like SD units (SE times the square root of
+      2Nf(1-f) is about 1.1); -log10 p from z matches all three files.
+    - Its own recomputation of every number in `harmonised_effects.csv`,
+      `mr_results.csv` and `step9_comparison.csv` agrees with the tables, and
+      so do its own counts of QC rows, lambda, the 743 significant rows, the
+      15 loci and the 15 rows compared with the paper. It re-read the
+      published values in `config.yaml` at PubMed and PMC and found them as
+      typed.
+80. **Finding 1: the lead variant of locus 2 is the twin of a variant that
+    deCODE excludes.** The protein file has two rows at chr1:53,805,966:
+    `A:C` (rs995135773, beta -0.9069) and `C:C` (beta +0.9069), with the same
+    SE, N and p-value. They are one test written twice: once for the rare
+    allele A, once for "C against everything else". deCODE's excluded list
+    names the `A:C` row. Its annotation file keeps the `C:C` row. Our QC
+    removes by variant name, as the readme says, so the twin stays and, with
+    -log10 p 75.2, leads locus 2. Checked in `pcsk9_raw`, `annotation_raw`,
+    `excluded_raw` and `pcsk9_qc`: confirmed. It is the only significant row
+    of this kind. Whether deCODE meant to exclude the twin too is not known;
+    the paper lists no signal there. Without that row, locus 2 would be led
+    by rs779177629 (-log10 p 9.05, the review's number). The MR result is
+    not affected. Status: open, proposed fix is to keep the row (deCODE's own
+    list keeps it) and flag it in `loci.csv`.
+81. **Finding 2: "27,133,666 variants" and "743 significant variants" are
+    rows, and some rows repeat another row.** At places where deCODE records
+    more than two alleles, the row for the reference allele can be the mirror
+    of the row for the other allele (opposite beta, same SE and N). The
+    reviewer counts 368,763 such rows in the QC file and 13 among the 743
+    significant rows; a looser query of ours (opposite beta, same SE and N,
+    p-value allowed to differ in the last digits) finds 17 pairs among the
+    significant rows. So "the same test" has no sharp definition: with a very
+    rare third allele the two rows are nearly, not exactly, mirrors. The
+    paper's "27.2 million" counts these rows too (it equals the number of
+    rows of the annotation file), so our row count check stands. Lambda
+    barely moves without them (0.9853 against 0.9865, the review's number).
+    Status: open, proposed fix is to say "rows" and to report the number of
+    different positions next to the number of rows.
+82. **Finding 3: `loci.csv` labels six chromosome 1 loci "trans" without a
+    warning.** This is items 42 and 55 again; the review could not see
+    them. The warning is in `step6_our_loci_vs_paper.csv` and in these notes
+    but not in the main table. New detail from the review: our loci 5 and 7
+    on chromosome 19 lie on both sides of the LDLR gene (item 43 said "next
+    to LDLR"), and for locus 2 the numbers fit a copy of the R46L signal
+    (expected beta about -0.89 if its rare allele always travels with R46L,
+    observed -0.907). Status: open, proposed fix is a third label for loci on
+    the gene's chromosome but beyond 1 Mb.
+83. **Finding 4: the check "our -log10 p against the file's" could not
+    notice a wrong unit.** It judges the correlation only (as the plan words
+    it), and correlation ignores scale: a natural logarithm in place of log10
+    would still give 1.0. The values are right: the largest difference over
+    all rows is 0.0079 (`step3_pvalue_comparison.csv`), but no check judged
+    it. Status: VERIFICATION.md now shows that table under check 3; proposed
+    fix is a second, judged row in step 3.
+84. **Finding 5: six of the 72 checks cannot fail.** Step 4: lambda in
+    Python against lambda in SQL (same z, same constant); the three frequency
+    classes hold every variant (the classification has an "else"); every
+    significant variant is drawn (everything above 3 is drawn). Step 5: every
+    significant variant in exactly one locus, and no two leads within the
+    window (both follow from the grouping rule, which the tests cover). Step
+    8: the variant is found in all three files (the script stops earlier if
+    not). They are safeguards against a later change of the code, not
+    evidence. Status: VERIFICATION.md says in words that many checks compare
+    the pipeline with itself; proposed fix is to mark such rows as their own
+    kind, so that they are not counted as checks.
+85. **Finding 6: the tolerances of step 6 allow more than rounding.** Four
+    of the paper's 15 rows differ from our file by clearly more than the last
+    printed digit: rs58255540 (beta -0.1442 against -0.15; -log10 p 6.78
+    against 6.94), chr1:55056870 (22.21 against 22.03), rs150641967 (12.31
+    against 12.26), rs4665972 (8.98 against 9.05). A few more differ by one
+    unit in the last digit (for example 18.41 against 18.42). All are in
+    `step6_paper_comparison.csv`; item 50 already says the tolerances were
+    not set blind. No number of ours is wrong, but "agrees with the paper"
+    needs this qualification. Why the four differ is not known (possibly the
+    paper's table was made from a slightly different run than the public
+    file). Status: VERIFICATION.md says the tolerances allow more than
+    rounding; proposed fix is an information row, made by code, that counts
+    the rows equal after rounding and names the others.
+86. **Finding 7: labels in the comparison of step 9.** The FOURIER value is
+    a hazard ratio but sits in a column called `odds_ratio` and on an axis
+    called "Odds ratio" (the row's own text says hazard ratio). Also noted by
+    the review, all known (items 70, 73, 74, 75): the outcomes differ
+    between rows; the interval of 0.51 treats 1 SD = 0.87 mmol/L as exact,
+    while the three assumed sizes span 0.48 to 0.56; with 0.87 the variant's
+    LDL effect would be -0.377 mmol/L, outside the published -0.36 to -0.32,
+    which is why the size implied by the variant (0.78) is shown too.
+    Status: open, proposed fix is to rename the column and the axis.
+87. **Finding 8: two details of the step 7 sentence.** "529 DNA letters
+    after its start" uses the earliest start of any transcript in GENCODE
+    V50 (55,039,445). The paper's own table gives a start of 55,039,475
+    (distance 499), already an information row of step 6. And the sentence
+    prints `ImpMAF` as "frequency of the allele", which is right only because
+    T is the rarer allele. Status: open, proposed fix is to name the start
+    used and to print `effectAlleleFreq`.
+88. **Finding 9: the information row of step 8 about shared people names
+    deCODE only.** UK Biobank is in both the LDL and the CAD data (item 75).
+    The review estimated that this barely moves the standard error.
+    Status: open, proposed fix is to add it to the row.
+89. **What the review did not check** (its own list): the UK Biobank row
+    in `config.yaml` at its source; FOURIER's 56 mg/dL; Lotta's 0.60 at its
+    own source (seen only as quoted by Schmidt 2019); the GLGC sample size;
+    most of the step 2 tables; figures 1 and 2. It did not run the pipeline,
+    on purpose.
+90. **VERIFICATION.md is written by code.** `src/make_verification.py` reads
+    the check tables and, for each of the guide's fourteen checks, the rows
+    that `config.yaml` names (`verification_document`). It stops if a named
+    row is missing, runs the tests, and writes the file. Result: 13 of 14
+    pass; check 14 (tests on GitHub) is not done because no repository
+    exists. Three of the fourteen are not made as the plan words them, and
+    the file says so: check 1 is made after removing the excluded variants
+    (item 26), check 2 asks Ensembl instead of a UK Biobank record, checks 10
+    and 11 judge the direction only.
+91. **Public files cite a private one.** The check tables, `config.yaml` and
+    the scripts name the plan as a source in many places, and the plan is
+    kept out of the repository. VERIFICATION.md says "the project plan" and
+    notes that it is not part of the repository. the author decides whether the
+    guide becomes public, or whether these mentions are reworded.

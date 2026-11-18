@@ -416,3 +416,264 @@ raw_files:
   - path: data/raw/md5sum.txt
     source: https://www.ebi.ac.uk/gwas/
     source_note: GWAS Catalog, study GCST90132314, official MD5 checksums
+
+# ---------------------------------------------------------------------------
+# VERIFICATION.md, written by src/make_verification.py.
+#
+# The fourteen checks were fixed in the project plan before the analysis.
+# For each one, "rows" names the rows of the check tables in results/tables
+# that answer it, as [table, exact text of the column "check"]. The script
+# reads the result from those rows and stops if a named row does not exist.
+# No result is typed here: "check", "expected" and "checked_against" follow
+# the plan's table, and "note" is explanation in words only.
+# ---------------------------------------------------------------------------
+verification_document:
+  # The check tables, in the order of the steps.
+  check_tables:
+    - {step: 1, table: step1_checks.csv, what: "Look at the raw files, position of the variant"}
+    - {step: 2, table: step2_checks.csv, what: "Convert the five tables to Parquet"}
+    - {step: 3, table: step3_checks.csv, what: "Quality control of the protein file"}
+    - {step: 4, table: step4_checks.csv, what: "Lambda, QQ plot, Manhattan plot"}
+    - {step: 5, table: step5_checks.csv, what: "Loci, cis or trans"}
+    - {step: 6, table: verification_pqtl.csv, what: "Comparison with the paper and two other measuring methods"}
+    - {step: 7, table: step7_checks.csv, what: "The cis region"}
+    - {step: 8, table: step8_checks.csv, what: "The same variant in the LDL and heart-disease files"}
+    - {step: 9, table: step9_checks.csv, what: "Mendelian randomization"}
+
+  fourteen_checks:
+    - number: 1
+      check: Rows in the protein file
+      expected: About 27 million
+      checked_against: "The paper: 27.2 million variants tested"
+      rows:
+        - [step3_checks.csv, "Rows of the protein file after removing excluded variants"]
+      note: >
+        The file as downloaded has more rows than the paper tested, so this
+        check does not hold for the raw file. deCODE's readme gives the
+        reason: the files still hold variants that "should be excluded due to
+        quality issues", and these are listed in a separate file. The check is
+        therefore made after removing them. The table shows the number of rows
+        at each stage.
+      also_show:
+        table: qc_log.csv
+        columns: [operation, rows_before, rows_removed, rows_after, genome_build]
+
+    - number: 2
+      check: Position of rs11591147
+      expected: Chromosome 1, 55,039,974
+      checked_against: UK Biobank record (GRCh38)
+      rows:
+        - [step1_checks.csv, "Position of rs11591147 in the plan, GRCh38"]
+        - [step1_checks.csv, "rs11591147 in table pcsk9: found by rsID, at Ensembl's GRCh38 position"]
+      note: >
+        The plan names a UK Biobank record as the reference. The check asks
+        Ensembl instead, because a script can do that for both genome builds.
+        Ensembl's answers are saved in
+        results/tables/step1_ensembl_positions.csv.
+
+    - number: 3
+      check: Our -log10 p against the file's
+      expected: Correlation above 0.99
+      checked_against: The file itself
+      rows:
+        - [step3_checks.csv, "Our -log10 p (from Beta and SE) correlates with the file's minus_log10_pval"]
+      note: >
+        Correlation alone would not notice a wrong unit, for example a natural
+        logarithm in place of log10, because correlation ignores scale. The
+        largest difference between our value and the file's does notice it.
+        Step 3 computes that difference too; it is reported in the table
+        below, not judged.
+      also_show:
+        table: step3_pvalue_comparison.csv
+        columns: [rows, correlation, largest_absolute_difference, rows_within_0.01, genome_build]
+
+    - number: 4
+      check: Lambda
+      expected: About 0.98 to 1.10
+      checked_against: Rule of thumb
+      rows:
+        - [step4_checks.csv, "Lambda of all variants"]
+      note: >
+        The range was set for all variants together, before lambda was
+        computed. The table also shows lambda for each frequency class; these
+        were not part of the check.
+      also_show:
+        table: lambda.csv
+        columns: [group, n_variants, lambda, genome_build]
+
+    - number: 5
+      check: Significance threshold
+      expected: 1.8 x 10^-9 = 0.05 / 27.2 million
+      checked_against: The paper
+      rows:
+        - [step5_checks.csv, "Significance threshold equals 0.05 / number of variants tested (2 digits)"]
+
+    - number: 6
+      check: A cis locus at PCSK9, with rs11591147 strongly associated
+      expected: "Yes"
+      checked_against: Independent study on the same file
+      rows:
+        - [step5_checks.csv, "There is a cis locus at PCSK9"]
+        - [step5_checks.csv, "rs11591147 is strongly associated (above the significance line)"]
+      note: >
+        The plan's reference is an independent study of the same deCODE file
+        (medRxiv, doi 10.1101/2023.12.05.23299535). The table shows what our
+        file says about each variant that the plan lists from that study.
+      also_show:
+        table: step5_named_variants.csv
+        columns: [rsid, variant, genome_build, effect_allele, beta, minus_log10_p,
+                  above_significance_line, is_lead_variant]
+
+    - number: 7
+      check: Lead variants, beta and p for SeqId 5231_79
+      expected: Same as published
+      checked_against: The paper's Supplementary Tables
+      rows:
+        - [verification_pqtl.csv, "The lead variant of our cis locus is the paper's first-ranked cis signal"]
+        - [verification_pqtl.csv, "Cis lead variant: beta per copy of the same allele"]
+        - [verification_pqtl.csv, "Cis lead variant: -log10 p"]
+        - [verification_pqtl.csv, "Cis lead variant: frequency of the rarer allele, in percent"]
+        - [verification_pqtl.csv, "The paper's associations are found in our QC file"]
+        - [verification_pqtl.csv, "Beta has the same sign as in the paper (same allele)"]
+        - [verification_pqtl.csv, "Beta agrees with the paper's unadjusted beta within 0.02"]
+        - [verification_pqtl.csv, "-log10 p agrees with the paper's unadjusted value within 5%"]
+        - [verification_pqtl.csv, "MAF agrees with the paper within 0.02 percentage points"]
+        - [verification_pqtl.csv, "The paper's trans lead variants are lead variants of our loci"]
+      note: >
+        The paper's table prints two versions of each number, "adj." and
+        "unadj.". The public file agrees with "unadj." (see the information
+        rows of step 6), so that is the version compared here. The tolerances
+        are in config.yaml (verification), with a comment on which of the
+        paper's rows had been seen before they were set. They allow more than
+        rounding alone, so "agrees" here does not mean "equal to the last
+        printed digit". Every row with both values:
+        results/tables/step6_paper_comparison.csv.
+
+    - number: 8
+      check: Direction of the T allele on PCSK9
+      expected: Negative
+      checked_against: "UK Biobank: -1.15 SD. Lab tests: -0.29"
+      rows:
+        - [verification_pqtl.csv, "Direction of the T allele of rs11591147 on PCSK9: negative in all three methods"]
+      note: >
+        The three studies measure PCSK9 in different ways and report it in
+        different units, so only the direction is compared, not the size.
+
+    - number: 9
+      check: Frequency of T in all three files
+      expected: 1 to 2%
+      checked_against: "UK Biobank: 1.8%"
+      rows:
+        - [step8_checks.csv, "Frequency of the T allele in all three files"]
+
+    - number: 10
+      check: T allele on LDL
+      expected: Lower, about -0.34 mmol/L (about -0.4 SD)
+      checked_against: UCL study (Schmidt 2019)
+      rows:
+        - [step8_checks.csv, "The T allele lowers LDL cholesterol"]
+      note: >
+        The check judges the direction only. The LDL file gives the effect in
+        SD of LDL and the published value is in mmol/L, so the two sizes are
+        printed side by side and not compared by a rule.
+
+    - number: 11
+      check: T allele on coronary disease
+      expected: Lower, odds ratio near 0.8
+      checked_against: The plan's conversion of the UCL result
+      rows:
+        - [step8_checks.csv, "The T allele lowers the risk of coronary artery disease"]
+      note: >
+        The check judges the direction only. The plan's rough guide for the
+        size is printed next to our value and not compared by a rule.
+
+    - number: 12
+      check: Odds ratio per 1 mmol/L lower LDL
+      expected: Near 0.4 to 0.6
+      checked_against: "Ference 2016: 0.44. UCL (Schmidt 2019): 0.53"
+      rows:
+        - [step9_checks.csv, "Odds ratio of coronary artery disease per 1 mmol/L lower LDL, through PCSK9"]
+        - [step9_checks.csv, "The same with the other sizes of 1 SD of LDL"]
+      note: >
+        The LDL file gives effects in SD of LDL. To speak of mmol/L, 1 SD
+        needs a size in mmol/L, and that size is an assumption (config.yaml,
+        mr). The second row repeats the check with the other sizes.
+
+    - number: 13
+      check: F-statistics
+      expected: Far above 10
+      checked_against: Rule of thumb
+      rows:
+        - [step9_checks.csv, "F-statistic of the instrument for PCSK9 and for LDL"]
+
+    - number: 14
+      check: Tests on GitHub's Linux machine
+      expected: Green badge
+      checked_against: GitHub Actions
+      rows: []
+      # {tests} is replaced by the result of the test run, for example "62 passed".
+      value_without_rows: "Not run on GitHub yet. On the Linux machine of this analysis: {tests}."
+      note: >
+        There is no GitHub repository yet, so this check is open. This script
+        ran the tests itself before it wrote this file.
+
+  # Rows shown in the section on the plan's three conversions.
+  conversion_rows:
+    - [step9_checks.csv, "The plan's three conversions, redone in code"]
+    - [step9_checks.csv, "Our conversion of Ference equals the one Schmidt 2019 prints"]
+
+  # The five tests the plan asks for at least, and the test that does each.
+  # The script stops if a named test does not exist.
+  required_tests:
+    - what: "p-value function, easy case: z = 1.96 must give -log10 p = 1.30"
+      file: tests/test_stats.py
+      test: test_pvalue_easy_case
+    - what: "p-value function, real case: the UK Biobank row of rs11591147 must give 375.81"
+      file: tests/test_stats.py
+      test: test_pvalue_real_case_from_uk_biobank
+    - what: "Lambda of one million z values of pure chance must be between 0.99 and 1.01"
+      file: tests/test_stats.py
+      test: test_lambda_of_pure_chance_is_one
+    - what: "Harmonising: switching the effect allele flips the sign of beta and turns f into 1 - f"
+      file: tests/test_harmonise.py
+      test: test_switching_flips_sign_and_frequency
+    - what: "Harmonising: switching twice gives back the original"
+      file: tests/test_harmonise.py
+      test: test_switching_twice_gives_back_the_original
+    - what: "Grouping by distance: six made-up variants on two chromosomes give the loci worked out by hand"
+      file: tests/test_loci.py
+      test: test_grouping_six_variants
+
+  # The review asked for by the plan. Words only, no results.
+  review: >
+    The code, config.yaml and the result tables were reviewed a second time from scratch, without the notes and without the plan. The review looked for three classic errors (a flipped effect allele, mixed genome builds, mixed units) and recomputed the main numbers with fresh code from the raw rows. None of the three was found, and the recomputed effects, ratios, confidence intervals and conversions agree with the result tables. The review did find weaknesses elsewhere, in the table of loci and in how strict some checks are. Each finding is listed in NOTES.md (section "Second review").
+
+  # Stated openly at the end of VERIFICATION.md. Words only, no results.
+  not_confirmed:
+    - >
+      The Methods of the deCODE paper (Ferkingstad et al. 2021) have not been
+      read yet: the publisher's page asks for a login.
+      Until they are read, these points are not confirmed from the paper's
+      own text: how it defines cis and forms its regions, whether its test
+      statistics were adjusted, and what "adj." and "unadj." mean in
+      Supplementary Table 2.
+    - >
+      The LDL reduction in the FOURIER trial that the conversion per mmol/L
+      uses. The trial's abstract does not print it. The information row
+      "FOURIER per 1 mmol/L if the LDL reduction is read from the medians of
+      its abstract" shows what changes with the abstract's own numbers.
+    - >
+      The unit of the effect size in the LDL file. The file's readme does not
+      state it. It is read as SD of LDL, from "INV" (inverse normal
+      transformation) in the file name.
+    - >
+      The size of 1 SD of LDL in mmol/L among the people of the LDL file.
+      The main result uses the SD of LDL in UK Biobank (Richardson et al.
+      2020); the other sizes are shown beside it.
+    - >
+      Why the protein file lacks some variants that deCODE's own lists
+      contain. Where they lie is in results/tables/step2_missing_regions.csv.
+    - >
+      How strongly the signals near PCSK9 are correlated with each other in
+      Icelanders. Step 7 could only ask a public panel without Icelanders,
+      and it returned a value for few pairs (information row of step 7).
