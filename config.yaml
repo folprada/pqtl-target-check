@@ -15,6 +15,9 @@ protein:
 
 variant:
   rsid: rs11591147            # also called R46L
+  # The name by which the variant is known: amino acid 46 of the protein
+  # changes from R (arginine) to L (leucine). Step 7 checks this at Ensembl.
+  alias: R46L
   # Positions written in the plan. Step 1 checks them against Ensembl.
   guide_position_grch38: 55039974
   guide_position_grch37: 55505647
@@ -53,6 +56,17 @@ loci:
   # shared with heart attack risk (the plan, step 5; medRxiv
   # 10.1101/2023.12.05.23299535). Step 5 reports what our file says about them.
   named_by_independent_study: [rs11591147, rs472495, rs505151, rs58255540]
+
+cis_region:
+  # Step 7 draws the region from 1 Mb before the gene to 1 Mb after it
+  # (loci.window), and a second, enlarged view of the gene with this much
+  # DNA on each side.
+  zoom_flank: 20000
+  # Reading of r2, the correlation between two variants (the plan, step 7):
+  # at or above the first value they count as the same signal, below the
+  # second as two separate signals, in between as unclear.
+  r2_same_signal: 0.8
+  r2_separate_signals: 0.1
 
 verification:
   # Step 6 compares our numbers with the paper's Supplementary Table 2.

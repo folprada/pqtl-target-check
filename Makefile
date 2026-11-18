@@ -9,9 +9,9 @@
 
 PYTHON ?= python
 
-.PHONY: all test step1 step2 step3 step4 step5 step6
+.PHONY: all test step1 step2 step3 step4 step5 step6 step7
 
-all: step1 step2 step3 step4 step5 step6
+all: step1 step2 step3 step4 step5 step6 step7
 
 test:
 	$(PYTHON) -m pytest -q
@@ -44,3 +44,7 @@ step5:
 # Step 6. Check the pQTL result against the paper and two other methods.
 step6:
 	$(PYTHON) src/06_verify_pqtl.py
+
+# Step 7. Zoom into the cis region: regional plot, variant effect, correlations.
+step7:
+	$(PYTHON) src/07_cis_region.py

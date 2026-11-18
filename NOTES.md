@@ -316,3 +316,47 @@ would deCODE do? What was checked, and what came out:
     (rs768190892, 13.4), yet the paper does not list it. A variant that strong
     disappears only if another one explains it, which fits the reading that
     it travels with R46L (both have a frequency near 1%).
+
+## Step 7, the cis region (18 Nov 2026)
+
+56. **The guide's question for this step was already answered.** The plan
+    asks "is the lead variant R46L, and if not, are they one signal or two?".
+    The lead variant is R46L itself (rs11591147). The question about
+    correlation was therefore moved to the other signals of the region.
+57. **Ensembl confirms what R46L does.** Variant Effect Predictor: allele T of
+    rs11591147 is a missense variant of PCSK9 that changes amino acid 46 from
+    R (arginine) to L (leucine), in both transcripts that carry a protein
+    change. The same variant has a third allele, A, which would change R to H;
+    it does not occur in our files (item 13).
+58. **The public correlation data answered for 2 of 13 pairs only.** Ensembl
+    (1000 Genomes Project) returned r2 with R46L for rs472495 (0.05) and for
+    rs547260049, the lead of our locus 3 (0.12), both in Finnish samples only.
+    For the other pairs it returned nothing. The service does not say why:
+    either the variant is too rare in the 2,504 people of that project, or
+    the value is below what the service reports. Two variants have no rsID and
+    cannot be asked at all. So this look-up cannot settle which of our extra
+    chromosome 1 loci are copies of the R46L signal. The honest sentence is:
+    the paper's conditional analysis is the evidence for several signals, and
+    our data cannot add to it.
+59. **The r2 of 0.12 for locus 3 fits neither of the guide's readings**
+    (0.8 or more: same signal; under 0.1: separate). It comes from 99 Finns
+    and a variant with about 1% frequency, so it rests on a handful of
+    carriers. Recorded as "unclear". The second measure the service returns,
+    D', is 1.00 for this pair (and for rs472495). D' of 1 means that one of
+    the four possible combinations of the two alleles was not seen at all,
+    which is what you expect if the rare allele of rs547260049 travels on
+    DNA that also carries R46L, 1.1 Mb away. It supports the reading of item
+    42 but does not prove it: with so few carriers a combination can be
+    missing by chance.
+60. **Ensembl's service was unreliable all day.** The GRCh38 address never
+    answered; the GRCh37 address answered slowly and with errors in between.
+    Found from the error codes (503, 500, time-outs). The helper in
+    `src/ensembl.py` tries each question up to 8 times, and answers are saved.
+    Both questions asked here (protein change, correlation) do not depend on
+    the genome build, so using the GRCh37 address is safe. VEP's GRCh37
+    position (1:55,505,647) equals the one step 1 saved, which is one more
+    consistency check.
+61. **A better correlation look-up exists but needs an account.** LDlink
+    (US National Institutes of Health), named in the plan, reports small r2
+    values too and has a European panel. Its web service needs a personal
+    token, which has to be requested with an e-mail address. Not done.

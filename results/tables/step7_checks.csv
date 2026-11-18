@@ -1,0 +1,7 @@
+check,our_value,outside_value,source,result
+The strongest variant of the cis region is the variant of interest,rs11591147 (-log10 p 116.39957),rs11591147,config.yaml (the plan: rs11591147 = R46L),PASS
+The lead variant lies inside the PCSK9 gene,"position 55039974, 529 letters after the gene start",gene 55039445 to 55064852,gencodeV50 (step5_gene_position.csv),PASS
+Allele T of rs11591147 is a missense variant of PCSK9: R46L,"2 of 2 transcripts with a protein change say missense, R/L at position 46",R46L (config.yaml),Ensembl Variant Effect Predictor,PASS
+VEP places rs11591147 where step 1 found it (GRCh37),1:55505647,1:55505647,step1_ensembl_positions.csv,PASS
+Correlation with the lead variant could be looked up,2 of 13 other signals; rs472495: r2 0.050514 in FIN (separate signals); rs547260049: r2 0.120558 in FIN (unclear),,"Ensembl, 1000 Genomes Project phase 3 (no Icelanders: an approximation)",INFO
+The paper's further cis signals inside the region are all marked in the figure,6 marked,6 inside the region (of 7 listed),step6_paper_comparison.csv,PASS

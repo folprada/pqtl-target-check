@@ -1,0 +1,7 @@
+rsid,allele,gene,transcript,consequence,amino_acids,protein_position,codons,impact,chromosome,position,genome_build,source,retrieved
+rs11591147,A,PCSK9,ENST00000302118,missense_variant,R/H,46,cGt/cAt,MODERATE,1,55505647,GRCh37,https://grch37.rest.ensembl.org/vep/human/id/rs11591147?content-type=application/json,2026-11-18
+rs11591147,A,PCSK9,ENST00000452118,missense_variant,R/H,46,cGt/cAt,MODERATE,1,55505647,GRCh37,https://grch37.rest.ensembl.org/vep/human/id/rs11591147?content-type=application/json,2026-11-18
+rs11591147,A,PCSK9,ENST00000543384,upstream_gene_variant,,,,MODIFIER,1,55505647,GRCh37,https://grch37.rest.ensembl.org/vep/human/id/rs11591147?content-type=application/json,2026-11-18
+rs11591147,T,PCSK9,ENST00000302118,missense_variant,R/L,46,cGt/cTt,MODERATE,1,55505647,GRCh37,https://grch37.rest.ensembl.org/vep/human/id/rs11591147?content-type=application/json,2026-11-18
+rs11591147,T,PCSK9,ENST00000452118,missense_variant,R/L,46,cGt/cTt,MODERATE,1,55505647,GRCh37,https://grch37.rest.ensembl.org/vep/human/id/rs11591147?content-type=application/json,2026-11-18
+rs11591147,T,PCSK9,ENST00000543384,upstream_gene_variant,,,,MODIFIER,1,55505647,GRCh37,https://grch37.rest.ensembl.org/vep/human/id/rs11591147?content-type=application/json,2026-11-18

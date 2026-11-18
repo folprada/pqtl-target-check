@@ -1,0 +1,2 @@
+gene,chromosome,gene_start,gene_end,region_start,region_end,genome_build,variants_in_region,significant_variants_in_region,lead_variant,lead_rsid,lead_effect_allele,lead_beta,lead_se,lead_minus_log10_p,lead_maf_percent,lead_letters_after_gene_start,vep_consequence,vep_amino_acid_change,paper_further_cis_signals,paper_further_cis_signals_in_region,ld_pairs_with_a_value,ld_pairs_read_as_separate
+PCSK9,chr1,55039445,55064852,54039445,56064852,GRCh38,19865,311,chr1:55039974:T:G,rs11591147,T,-0.8924,0.038789,116.39957,1.208,529,missense_variant,R/L at position 46,7,6,2,1
