@@ -9,9 +9,9 @@
 
 PYTHON ?= python
 
-.PHONY: all test step1 step2 step3
+.PHONY: all test step1 step2 step3 step4
 
-all: step1 step2 step3
+all: step1 step2 step3 step4
 
 test:
 	$(PYTHON) -m pytest -q
@@ -32,3 +32,7 @@ step2:
 # Step 3. Quality control of the protein file.
 step3:
 	$(PYTHON) src/03_qc.py
+
+# Step 4. The genome-wide picture: lambda, QQ plot, Manhattan plot.
+step4:
+	$(PYTHON) src/04_genome_wide.py

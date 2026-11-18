@@ -1,0 +1,2 @@
+variants_in_qc_file,significance_p_threshold,significance_minus_log10_p,variants_above_significance,variants_above_3,points_drawn_in_manhattan,strongest_variant,strongest_variant_name,strongest_minus_log10_pval,qq_y_axis_cut,qq_points_above_cut_all_variants,random_seed,genome_build
+27133666,1.8e-09,8.7447,743,38231,580294,rs11591147,chr1:55039974:T:G,116.39957,20,116,20261118,GRCh38

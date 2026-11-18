@@ -33,6 +33,26 @@ checks:
   maf_tolerance: 0.000011
   # Our own -log10 p must correlate with the file's above this (the plan).
   min_pvalue_correlation: 0.99
+  # Lambda of all variants must lie in this range (the plan, rule of thumb).
+  # Fixed before lambda was computed.
+  lambda_min: 0.98
+  lambda_max: 1.10
+
+significance:
+  # Genome-wide significance as used in the paper: 0.05 / 27.2 million tests.
+  # -log10 of it is 8.74.
+  p_threshold: 1.8e-9
+
+plots:
+  # The seed makes the "random" choice of points the same on every run.
+  random_seed: 20261118
+  # Manhattan plot: every variant with -log10 p above this is drawn ...
+  manhattan_keep_all_above: 3
+  # ... and this share of all the others, chosen at random.
+  manhattan_sample_fraction: 0.02
+  # QQ plot: the y axis is cut here so that the part near the diagonal stays
+  # readable. The figure says how many points lie above the cut.
+  qq_y_axis_cut: 20
 
 # The five big tables. All are tab-separated text with one header line.
 #

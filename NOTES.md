@@ -177,3 +177,35 @@ would deCODE do? What was checked, and what came out:
 33. **Supplementary Table 2 lists 15 associations for PCSK9** (8 cis, 7 trans)
     and gives beta and -log10 p twice, as "adj." and "unadj.". Their meaning
     must be read from the table before Step 6 compares numbers.
+
+## Step 4, the genome-wide picture (18 Nov 2026)
+
+34. **Lambda is slightly below 1, not above.** All variants 0.9865; common
+    1.0108, low 0.9766, rare 0.9760 (`results/tables/lambda.csv`). The check
+    (all variants between 0.98 and 1.10) passes. The low and rare classes on
+    their own lie just under 0.98. A value under 1 means the test statistics
+    of the bulk are a little smaller than pure chance would give, so the file
+    is slightly cautious, not inflated. A possible reason is that deCODE
+    divided its statistics by a correction factor for relatedness. That would
+    fit item 30 (the correction would sit inside SE). Not confirmed: the
+    paper's Methods must be read for it.
+35. **The two rarer classes were not part of the check.** The range 0.98 to
+    1.10 was fixed for all variants before lambda was computed. The per-class
+    values are reported as information, and two of them are outside that
+    range by about 0.004. Stated here so that it is not hidden.
+36. **The strongest variant in the whole file is rs11591147 itself**
+    (-log10 p 116.4). 743 variants pass the significance line, on six
+    chromosomes: 1, 2, 8, 10, 11 and 19. These are the same six chromosomes
+    on which the paper lists PCSK9 associations (formal comparison: Step 6).
+37. **On chromosome 1 the significant variants spread over 9 Mb** (51.5 to
+    60.6 Mb), far wider than the 1 Mb on each side of the gene. Grouping by
+    distance in Step 5 will therefore cut this one region into several
+    "loci". The paper's own table also calls a variant 1.17 Mb from the gene
+    start "cis", so its rule cannot be simply "within 1 Mb". To be settled
+    in Step 5 with the paper's Methods.
+38. **A rare variant reaches -log10 p 99.7** (QQ plot, class "rare"). It sits
+    in the chromosome 1 tower. To look at in Step 7.
+39. **No tool was available to test the figure colours for colour-blind
+    readers** (the test script needs the program `node`, which is not
+    installed). Step 4 uses a single blue in two shades, so no two colours
+    have to be told apart. To revisit for the forest plot of Step 9.
