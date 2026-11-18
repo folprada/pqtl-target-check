@@ -13,7 +13,7 @@ After the conversion the script checks its own work:
   C. the rows of rs11591147 hold the same values as the raw rows saved in step 1.
 
 Writes data/interim/<table>_raw.parquet and, in results/tables/:
-  step2_conversion_log.csv   rows in and out, file size, time
+  step2_conversion_log.csv   rows in and out
   step2_columns.csv          type and number of empty values per column
   step2_chromosomes.csv      rows per chromosome
   step2_checks.csv           check, our value, outside value, result
@@ -118,9 +118,11 @@ for name, table in config["tables"].items():
         "rows_raw_step1": step1_rows[name],
         "rows_parquet": n_parquet,
         "raw_bytes": raw_path.stat().st_size,
-        "parquet_bytes": parquet_path.stat().st_size,
-        "seconds": round(seconds),
     })
+    # The size of the Parquet file and the time are only printed, not saved:
+    # they differ a little from run to run, and a saved table should come out
+    # the same every time.
+    print(f"Parquet file size: {parquet_path.stat().st_size:,} bytes")
 
     # --- Check B: the types DuckDB reports for the Parquet file.
     described = query(f"DESCRIBE SELECT * FROM read_parquet('{parquet_path}')")

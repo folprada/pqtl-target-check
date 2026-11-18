@@ -1,6 +1,6 @@
-table,genome_build,effect_allele_column,raw_file,parquet_file,rows_raw_step1,rows_parquet,raw_bytes,parquet_bytes,seconds
-pcsk9,GRCh38,effectAllele,data/raw/5231_79_PCSK9_PCSK9.txt.gz,data/interim/pcsk9_raw.parquet,30831555,30831555,953852898,1576673332,9
-annotation,GRCh38,effectAllele,data/raw/assocvariants.annotated.txt.gz,data/interim/annotation_raw.parquet,27178728,27178728,441697192,751461968,5
-excluded,GRCh38,effectAllele,data/raw/assocvariants.excluded.txt.gz,data/interim/excluded_raw.parquet,3725210,3725210,53551092,102768267,1
-ldl,GRCh37,ALT,data/raw/LDL_INV_EUR_HRC_1KGP3_others_ALL.meta.singlevar.results.gz,data/interim/ldl_raw.parquet,47006483,47006483,2288565715,2617442151,16
-cad,GRCh37,effect_allele,data/raw/GCST90132314_buildGRCh37.tsv,data/interim/cad_raw.parquet,20073070,20073070,3250443774,1351669936,4
+table,genome_build,effect_allele_column,raw_file,parquet_file,rows_raw_step1,rows_parquet,raw_bytes
+pcsk9,GRCh38,effectAllele,data/raw/5231_79_PCSK9_PCSK9.txt.gz,data/interim/pcsk9_raw.parquet,30831555,30831555,953852898
+annotation,GRCh38,effectAllele,data/raw/assocvariants.annotated.txt.gz,data/interim/annotation_raw.parquet,27178728,27178728,441697192
+excluded,GRCh38,effectAllele,data/raw/assocvariants.excluded.txt.gz,data/interim/excluded_raw.parquet,3725210,3725210,53551092
+ldl,GRCh37,ALT,data/raw/LDL_INV_EUR_HRC_1KGP3_others_ALL.meta.singlevar.results.gz,data/interim/ldl_raw.parquet,47006483,47006483,2288565715
+cad,GRCh37,effect_allele,data/raw/GCST90132314_buildGRCh37.tsv,data/interim/cad_raw.parquet,20073070,20073070,3250443774

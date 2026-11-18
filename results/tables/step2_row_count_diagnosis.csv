@@ -13,3 +13,9 @@ count,what,genome_build,query
 1,protein file rows that are in neither the excluded list nor the annotation file,GRCh38,SELECT count(*) FROM pcsk9 WHERE Name NOT IN (SELECT Name FROM excluded) AND Name NOT IN (SELECT Name FROM annotation)
 27133665,protein file rows not in the excluded list and in the annotation file,GRCh38,SELECT count(*) FROM pcsk9 WHERE Name NOT IN (SELECT Name FROM excluded) AND Name IN (SELECT Name FROM annotation)
 27200000,variants tested according to the paper,GRCh38,"config.yaml, Ferkingstad 2021"
+30903937,variants listed by deCODE (annotation file or excluded list),GRCh38,SELECT count(*) FROM listed
+72384,listed variants that the protein file lacks,GRCh38,SELECT count(*) FROM absent
+66618,"of these, in 1-Mb stretches where more than half of the listed variants are absent",GRCh38,"SELECT coalesce(sum(n_absent), 0) FROM stretches WHERE n_absent > n_listed / 2.0"
+8,number of such 1-Mb stretches,GRCh38,SELECT count(*) FROM stretches WHERE n_absent > n_listed / 2.0
+21881,listed variants within 1 Mb of rs11591147 (chr1:54039974-56039974),GRCh38,SELECT count(*) FROM listed WHERE Chrom = 'chr1' AND Pos BETWEEN 54039974 AND 56039974
+3,"of these, absent from the protein file",GRCh38,SELECT count(*) FROM absent WHERE Chrom = 'chr1' AND Pos BETWEEN 54039974 AND 56039974

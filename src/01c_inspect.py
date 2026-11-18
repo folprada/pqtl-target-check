@@ -136,17 +136,16 @@ def add_check(check, our_value, outside_value, source, passed):
     })
 
 
-# Check A: the protein file has about as many rows as the paper tested variants.
+# Not a check: the row count of the protein file against the paper.
+# The raw file holds 30.8 million rows, the paper tested 27.2 million variants.
+# The raw file still contains the variants of deCODE's excluded list (step 2b
+# counts them), so the two numbers cannot be compared here. The comparison is
+# made in step 3, after the excluded variants are removed. See NOTES.md,
+# items 10, 17 and 26.
 n_paper = config["checks"]["paper_variants_tested"]
-tolerance = config["checks"]["row_count_tolerance"]
 n_pcsk9 = scans["pcsk9"]["n_rows"]
-add_check(
-    "Rows in the protein file",
-    n_pcsk9,
-    f"{n_paper} (within {tolerance:.0%})",
-    "Ferkingstad 2021: 27.2 million variants tested",
-    abs(n_pcsk9 - n_paper) <= tolerance * n_paper,
-)
+print(f"For information: {n_pcsk9:,} rows in the raw protein file, "
+      f"{n_paper:,} variants tested in the paper. Compared in step 3.")
 
 # Check B: the positions written in the plan equal Ensembl's.
 for build, key in [("GRCh38", "guide_position_grch38"), ("GRCh37", "guide_position_grch37")]:

@@ -5,9 +5,16 @@ The suspicion: the file still holds the variants of deCODE's excluded list.
 This script counts how the variant names (column Name) of the three deCODE
 tables overlap. It only counts. Nothing is removed; that is step 3.
 
-Writes results/tables/step2_row_count_diagnosis.csv.
+It also asks where in the genome the protein file lacks variants that deCODE
+lists (in the annotation file or the excluded list), and whether the region
+around rs11591147 is affected.
 
-Needs the Parquet files of step 2a.
+Writes results/tables/step2_row_count_diagnosis.csv   the counts
+       results/tables/step2_missing_regions.csv       stretches of 1 Mb where more
+                                                      than half of the listed
+                                                      variants are absent
+
+Needs the Parquet files of step 2a and the Ensembl position of step 1b.
 Run from the project folder:  python src/02b_row_count_diagnosis.py
 """
 
@@ -74,9 +81,87 @@ print(f"{paper:>12,}  variants tested according to the paper (config.yaml)")
 rows.append({"count": paper, "what": "variants tested according to the paper",
              "genome_build": "GRCh38", "query": "config.yaml, Ferkingstad 2021"})
 
-out_path = PROJECT_DIR / "results/tables/step2_row_count_diagnosis.csv"
-with open(out_path, "w", newline="", encoding="utf-8") as f:
-    writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
-    writer.writeheader()
-    writer.writerows(rows)
-print(f"Wrote {out_path} ({len(rows)} rows)")
+# --- Where are the listed variants that the protein file lacks?
+# "listed" = every variant deCODE names, in the annotation file or the excluded
+# list. UNION (without ALL) drops rows that are exactly the same.
+con.execute("""
+    CREATE VIEW listed AS
+    SELECT Chrom, Pos, Name FROM annotation
+    UNION
+    SELECT Chrom, Pos, Name FROM excluded
+""")
+con.execute("CREATE TABLE absent AS SELECT * FROM listed WHERE Name NOT IN (SELECT Name FROM pcsk9)")
+
+# Cut the genome into stretches of 1 Mb (one million positions). Pos // 1000000
+# is the whole-number division: positions 46,000,000 to 46,999,999 give 46.
+con.execute("""
+    CREATE TABLE stretches AS
+    SELECT l.Chrom, l.Pos // 1000000 AS mb,
+           count(*) AS n_listed,
+           count(a.Name) AS n_absent
+    FROM listed l LEFT JOIN absent a ON l.Name = a.Name
+    GROUP BY l.Chrom, l.Pos // 1000000
+""")
+
+# The window of 1 Mb on each side of the variant, at its Ensembl position.
+with open(PROJECT_DIR / "results/tables/step1_ensembl_positions.csv", encoding="utf-8") as f:
+    grch38 = [row for row in csv.DictReader(f) if row["genome_build"] == "GRCh38"][0]
+chrom = "chr" + grch38["chromosome"]
+start = int(grch38["position"]) - 1_000_000
+end = int(grch38["position"]) + 1_000_000
+rsid = config["variant"]["rsid"]
+
+MORE_QUESTIONS = [
+    ("variants listed by deCODE (annotation file or excluded list)",
+     "SELECT count(*) FROM listed"),
+    ("listed variants that the protein file lacks",
+     "SELECT count(*) FROM absent"),
+    ("of these, in 1-Mb stretches where more than half of the listed variants are absent",
+     "SELECT coalesce(sum(n_absent), 0) FROM stretches WHERE n_absent > n_listed / 2.0"),
+    ("number of such 1-Mb stretches",
+     "SELECT count(*) FROM stretches WHERE n_absent > n_listed / 2.0"),
+    (f"listed variants within 1 Mb of {rsid} ({chrom}:{start}-{end})",
+     f"SELECT count(*) FROM listed WHERE Chrom = '{chrom}' AND Pos BETWEEN {start} AND {end}"),
+    (f"of these, absent from the protein file",
+     f"SELECT count(*) FROM absent WHERE Chrom = '{chrom}' AND Pos BETWEEN {start} AND {end}"),
+]
+print()
+for what, sql in MORE_QUESTIONS:
+    n = con.execute(sql).fetchall()[0][0]
+    print(f"{n:>12,}  {what}")
+    rows.append({"count": n, "what": what, "genome_build": "GRCh38", "query": sql})
+
+
+def write_csv(path, rows):
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+        writer.writeheader()
+        writer.writerows(rows)
+    print(f"Wrote {path} ({len(rows)} rows)")
+
+
+write_csv(PROJECT_DIR / "results/tables/step2_row_count_diagnosis.csv", rows)
+
+# The stretches where more than half is absent, with their neighbours in view:
+# the first and last absent position tell where each hole begins and ends.
+region_rows = []
+for chromosome, mb, n_listed, n_absent, first_absent, last_absent in con.execute("""
+    SELECT s.Chrom, s.mb, s.n_listed, s.n_absent, min(a.Pos), max(a.Pos)
+    FROM stretches s JOIN absent a ON a.Chrom = s.Chrom AND a.Pos // 1000000 = s.mb
+    WHERE s.n_absent > s.n_listed / 2.0
+    GROUP BY s.Chrom, s.mb, s.n_listed, s.n_absent
+    ORDER BY s.Chrom, s.mb
+""").fetchall():
+    region_rows.append({
+        "genome_build": "GRCh38",
+        "chromosome": chromosome,
+        "stretch_from": mb * 1_000_000,
+        "stretch_to": mb * 1_000_000 + 999_999,
+        "n_listed": n_listed,
+        "n_absent": n_absent,
+        "percent_absent": round(100 * n_absent / n_listed, 1),
+        "first_absent_position": first_absent,
+        "last_absent_position": last_absent,
+    })
+    print(region_rows[-1])
+write_csv(PROJECT_DIR / "results/tables/step2_missing_regions.csv", region_rows)
