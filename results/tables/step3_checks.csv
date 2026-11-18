@@ -1,0 +1,10 @@
+check,our_value,outside_value,source,result
+Rows of the protein file after removing excluded variants,27133666,27200000 (within 5%),Ferkingstad 2021: 27.2 million variants tested,PASS
+Rows unchanged by the join with the annotation file,27133666,27133666,rows before the join,PASS
+Rows in pcsk9_qc.parquet,27133666,27133666,rows after the last QC operation,PASS
+No variant Name appears twice,0 repeated,0 repeated,the QC file itself,PASS
+Every SE is above 0,0 rows not above 0,0 rows,the QC file itself,PASS
+Effect allele is the same in the protein file and the annotation file,0 of 27133665 matched rows differ,0 differ,deCODE annotation file,PASS
+Effect allele frequency is between 0 and 1,0 rows outside,0 rows,deCODE annotation file,PASS
+"Smaller of (f, 1 - f) from the annotation file matches ImpMAF of the protein file",0 of 27133665 rows differ by more than 1.1e-05; largest difference 0.000010,0 rows differ,deCODE annotation file against protein file,PASS
+Our -log10 p (from Beta and SE) correlates with the file's minus_log10_pval,correlation 1.000000,above 0.99,the protein file itself,PASS

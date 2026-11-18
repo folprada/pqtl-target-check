@@ -107,3 +107,73 @@ Newest step last.
     also contains copy-number variants with alleles written like `<CN0>`.
 25. **`make all` stops in Step 1** as long as the row-count check of item 10
     is recorded there as FAIL. How to record it was still to be decided.
+
+## The row count, investigated (18 Nov 2026)
+
+The question: could we have messed something up, is the file correct, and what
+would deCODE do? What was checked, and what came out:
+
+26. **The protein file is intact and is the file deCODE made.**
+    - It is one single gzip stream, created on 10 Aug 2021, and it passes the
+      gzip test, which compares a checksum over the whole content. So every
+      row we read is a row deCODE wrote. A damaged download cannot produce a
+      valid file with rows missing in the middle.
+    - The rows are in order (chromosomes chr1, chr10, ... chrX; positions never
+      go down) and the last row is at the end of chromosome X.
+    - The paper's own table (Supplementary Table 2) lists rs11591147 for PCSK9
+      with alleles T/G, MAF 1.21%, beta -0.89, -log10 p 116.4. Our file's row
+      says T/G, 0.01208, -0.8924, 116.39957.
+    - deCODE's readme says it in words: the summary statistics files contain
+      variants that "should be excluded", listed in the excluded file, and the
+      annotation file "does not include these variants". The annotation file
+      has 27,178,728 rows, which is the paper's "27.2 million".
+    - An independent pipeline (Open Targets) reads the same files; its public
+      description drops rows with a missing beta, SE or p-value and does not
+      mention the excluded list.
+    Conclusion: 30,831,555 rows is how the file is published. The guide's
+    check compared a raw file with a number counted after exclusion. Step 1
+    now reports the raw count as information, and Step 3 makes the check after
+    exclusion: 27,133,666 rows against 27.2 million, PASS.
+27. **The protein file has three holes.** Found while answering item 26, by
+    asking where the listed variants sit that the file lacks
+    (`results/tables/step2_missing_regions.csv`). 72,384 variants that deCODE
+    lists (annotation file or excluded list) are not in the PCSK9 file, and
+    66,618 of them lie in three places: chromosome 1 from 143.18 to 143.96 Mb,
+    chromosome 9 from 60.5 to 63.9 Mb, chromosome 16 from 46.4 to 49.35 Mb.
+    Each hole begins exactly where the variants start again after the large
+    empty stretch around the centromere, on the three chromosomes where that
+    stretch is longest. Because of item 26 this is not a download error. The
+    cause is not known, and with one protein file we cannot tell whether every
+    protein file has the same holes (to check in Step 10 with a second protein).
+    Effect on this project: none of the 15 PCSK9 associations in the paper's
+    table lies in a hole, and within 1 Mb of rs11591147 only 3 of 21,881 listed
+    variants are absent. Must be stated in the report's limits.
+28. **An outside server was down and stopped the pipeline.** On 18 Nov the
+    Ensembl server for GRCh38 did not answer and `make all` failed in step 1b.
+    Found in the error message (time-out) and confirmed with a direct request.
+    The lookup script now uses its saved answer (with date and web address)
+    and asks Ensembl again only with `--refresh`.
+29. **Parquet file sizes change a little from run to run**, because DuckDB
+    writes with several processor cores at once. Found with `git diff` after a
+    second run. Sizes and timings are now printed, not saved, so the saved
+    tables come out the same on every run.
+
+## Step 3, quality control (18 Nov 2026)
+
+30. **Our p-values reproduce deCODE's exactly.** -log10 p computed from Beta
+    and SE has correlation 1.000000 with the file's column, the largest
+    difference is 0.0079, and all 27,133,666 rows agree within 0.01. So the
+    file's p-value is the plain two-sided normal p-value of Beta / SE. The
+    constant factor that the plan warned about does not show. If deCODE
+    adjusted its statistics for relatedness, the adjustment is already inside
+    SE and cannot be seen from the file. To look up in the paper's Methods.
+31. **The two deCODE files agree on every variant.** For all 27,133,665 rows
+    with a match, the annotation file names the same effect allele as the
+    protein file, and the smaller of (f, 1 - f) equals ImpMAF (largest
+    difference 0.00001, the last printed digit).
+32. **The paper could not be read** (publisher's login page).
+    The Methods questions still open (definition of cis, adjustment of the
+    statistics, variant filters) stay open.
+33. **Supplementary Table 2 lists 15 associations for PCSK9** (8 cis, 7 trans)
+    and gives beta and -log10 p twice, as "adj." and "unadj.". Their meaning
+    must be read from the table before Step 6 compares numbers.

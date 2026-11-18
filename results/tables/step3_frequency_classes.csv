@@ -1,0 +1,4 @@
+freq_class,rows,share,smallest_ImpMAF,largest_ImpMAF,genome_build
+common,8166727,0.301,0.05,0.5,GRCh38
+low,3556060,0.1311,0.01,0.04999,GRCh38
+rare,15410879,0.568,0.0001,0.00999,GRCh38

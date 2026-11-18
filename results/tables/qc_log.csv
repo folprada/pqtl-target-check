@@ -1,0 +1,7 @@
+operation,rows_before,rows_removed,rows_after,genome_build
+protein file as converted in step 2,30831555,0,30831555,GRCh38
+remove variants on deCODE's excluded list,30831555,3697889,27133666,GRCh38
+add effect allele frequency from the annotation file (rows must not change),27133666,0,27133666,GRCh38
+remove rows with a missing Beta or SE,27133666,0,27133666,GRCh38
+add frequency class and genome build (rows must not change),27133666,0,27133666,GRCh38
+recompute -log10 p and write pcsk9_qc.parquet (rows must not change),27133666,0,27133666,GRCh38

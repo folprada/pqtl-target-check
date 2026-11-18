@@ -9,9 +9,9 @@
 
 PYTHON ?= python
 
-.PHONY: all test step1 step2
+.PHONY: all test step1 step2 step3
 
-all: step1 step2
+all: step1 step2 step3
 
 test:
 	$(PYTHON) -m pytest -q
@@ -28,3 +28,7 @@ step1:
 step2:
 	$(PYTHON) src/02a_convert.py
 	$(PYTHON) src/02b_row_count_diagnosis.py
+
+# Step 3. Quality control of the protein file.
+step3:
+	$(PYTHON) src/03_qc.py

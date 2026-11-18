@@ -23,8 +23,16 @@ checks:
   # The paper (Ferkingstad 2021) tested 27.2 million variants.
   paper_variants_tested: 27200000
   # "About 27 million rows" is counted as: within 5% of the paper's number.
-  # This tolerance was fixed before the rows were counted.
+  # This tolerance was fixed before the rows were counted. The check is made
+  # in step 3, on the rows left after deCODE's excluded variants are removed.
   row_count_tolerance: 0.05
+  # The frequency in the annotation file and ImpMAF in the protein file are
+  # both printed with 5 decimals. They "match" if they differ by no more than
+  # one unit of the last digit (plus a little for the computer's rounding).
+  # Fixed before the two columns were compared.
+  maf_tolerance: 0.000011
+  # Our own -log10 p must correlate with the file's above this (the plan).
+  min_pvalue_correlation: 0.99
 
 # The five big tables. All are tab-separated text with one header line.
 #

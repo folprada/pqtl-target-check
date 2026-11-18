@@ -1,0 +1,2 @@
+rows,correlation,largest_absolute_difference,rows_within_0.01,share_within_0.01,median_ratio_ours_to_file_where_file_at_least_1,effect_allele_column,genome_build
+27133666,1.0,0.0079,27133666,1.0,1.0,effectAllele,GRCh38
