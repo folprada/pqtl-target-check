@@ -1,0 +1,5 @@
+rsid,found_in_qc_file,variant,chromosome,position,genome_build,effect_allele,beta,se,minus_log10_p,above_significance_line,in_locus,is_lead_variant
+rs11591147,yes,chr1:55039974:T:G,chr1,55039974,GRCh38,T,-0.8924,0.038789,116.39957,yes,1,yes
+rs472495,yes,chr1:55055640:T:G,chr1,55055640,GRCh38,T,0.1566,0.008618,73.05183,yes,1,no
+rs505151,yes,chr1:55063514:A:G,chr1,55063514,GRCh38,A,-0.2025,0.018524,27.08959,yes,1,no
+rs58255540,yes,chr1:55053155:G:A,chr1,55053155,GRCh38,G,-0.1442,0.027552,6.77963,no,,no

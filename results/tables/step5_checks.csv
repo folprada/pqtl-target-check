@@ -1,0 +1,6 @@
+check,our_value,outside_value,source,result
+Significance threshold equals 0.05 / number of variants tested (2 digits),1.8e-09,1.8e-09,Ferkingstad 2021: 0.05 / 27.2 million,PASS
+Every significant variant belongs to exactly one locus,743,743,number of significant variants,PASS
+No two lead variants lie within the window of each other,0 pairs,0 pairs,the grouping rule,PASS
+There is a cis locus at PCSK9,"1 cis locus/loci, lead rs11591147",at least 1,"the plan, verification check 6",PASS
+rs11591147 is strongly associated (above the significance line),-log10 p 116.39957,above 8.74,"the plan, verification check 6",PASS

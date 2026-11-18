@@ -1,0 +1,2 @@
+gene,chromosome,start,end,strand,gene_type,genome_build,annotation,source,retrieved,gene_start
+PCSK9,chr1,55039445,55064852,+,protein_coding,GRCh38,gencodeV50,https://api.genome.ucsc.edu/getData/track?genome=hg38;track=knownGene;chrom=chr1;start=55039444;end=55064852;maxItemsOutput=1000000,2026-11-18,55039445

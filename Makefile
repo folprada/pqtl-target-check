@@ -9,9 +9,9 @@
 
 PYTHON ?= python
 
-.PHONY: all test step1 step2 step3 step4
+.PHONY: all test step1 step2 step3 step4 step5
 
-all: step1 step2 step3 step4
+all: step1 step2 step3 step4 step5
 
 test:
 	$(PYTHON) -m pytest -q
@@ -36,3 +36,7 @@ step3:
 # Step 4. The genome-wide picture: lambda, QQ plot, Manhattan plot.
 step4:
 	$(PYTHON) src/04_genome_wide.py
+
+# Step 5. Find the signals: loci, cis or trans, nearest gene.
+step5:
+	$(PYTHON) src/05_loci.py

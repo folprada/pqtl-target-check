@@ -43,6 +43,17 @@ significance:
   # -log10 of it is 8.74.
   p_threshold: 1.8e-9
 
+loci:
+  # Grouping by distance: variants within this many DNA letters of a lead
+  # variant belong to its locus. The same distance decides cis or trans:
+  # cis = lead variant within this distance of the start of the gene.
+  # 1,000,000 letters = 1 Mb (the plan, step 5).
+  window: 1000000
+  # PCSK9 variants that an independent study of the same deCODE file names as
+  # shared with heart attack risk (the plan, step 5; medRxiv
+  # 10.1101/2023.12.05.23299535). Step 5 reports what our file says about them.
+  named_by_independent_study: [rs11591147, rs472495, rs505151, rs58255540]
+
 plots:
   # The seed makes the "random" choice of points the same on every run.
   random_seed: 20261118

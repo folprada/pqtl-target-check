@@ -209,3 +209,55 @@ would deCODE do? What was checked, and what came out:
     readers** (the test script needs the program `node`, which is not
     installed). Step 4 uses a single blue in two shades, so no two colours
     have to be told apart. To revisit for the forest plot of Step 9.
+
+## Step 5, find the signals (18 Nov 2026)
+
+40. **Ensembl's server for GRCh38 was still unreachable**, so the gene
+    look-ups use the web service of the UCSC Genome Browser instead. It serves
+    GENCODE (version 50), which is the gene catalogue Ensembl publishes, so
+    the gene positions are the same data by another door. The plan names
+    Ensembl; this is a deviation and is stated in `src/genes.py`. Answers are
+    saved in `results/tables/step5_gene_position.csv` and
+    `step5_nearest_genes.csv` and reused.
+41. **Grouping by distance gives 15 loci, the paper lists 15 associations,
+    and they are not the same 15.** Ours: 1 cis locus (lead rs11591147), 8
+    loci on other chromosomes, and 6 more on chromosome 1 that the 1 Mb rule
+    labels "trans". The paper: 8 signals inside one cis region and 7 trans
+    loci. All 8 lead positions we share with the paper are identical (the
+    cis lead and the 7 trans leads). Formal comparison: Step 6.
+42. **Six "trans" loci on chromosome 1 are probably not separate signals.**
+    Their lead variants sit 1.1 to 5.5 Mb from the gene start (both sides),
+    all are rare (frequency 0.03% to 1%) and have large effects (0.7 to 1.7
+    SD). The likely reading: rare variants on the same long inherited stretch
+    of DNA as a PCSK9 variant, so they copy its signal from far away. This
+    cannot be proven here, because the correlations between variants in
+    Icelanders are not public. The paper, which had them, reports no such
+    locus. This is the weakness of grouping by distance that the plan
+    predicted, and it must be stated in the report.
+43. **One locus of ours is not in the paper's list:** chr19:10,968,159
+    (rs756497099, frequency 0.02%, effect +1.81 SD), inside SMARCA4 and next
+    to LDLR. It lies 2.06 Mb from the paper's lead at chr19:13,024,346
+    (rs755007935, frequency 0.03%, effect +1.88 SD). Two rare variants with
+    nearly the same effect, 2 Mb apart: the same reading as item 42 applies.
+44. **The plan's description of Supplementary Table 10 does not fit the
+    table.** The guide calls it the list of non-specific loci. The table
+    holds 595 different variants in pairs, and for each the number of proteins
+    it is associated with, from 1 to 2,028. Being in the table does not mean
+    "non-specific". `loci.csv` therefore records which table-10 variants lie
+    within 1 Mb of each lead and their protein counts: GCKR region 165
+    proteins, JMJD1C region 98, TRIB1 region 26, FADS region 19. The first
+    two are clearly non-specific.
+45. **A gene without a name came out as "nearest gene"** (ENSG00000284686 for
+    locus 3). Found by reading the first version of `loci.csv`. Genes without
+    an official name are now skipped; the nearest named gene is PLPP3, which
+    the paper also lists for that region.
+46. **rs58255540 does not pass the significance line in our file**
+    (-log10 p 6.78). It is one of the four variants the independent study
+    names. The paper lists it as a cis signal only after adjusting for the
+    other signals (its table gives 10.52 adjusted, 6.94 unadjusted). The other
+    three (rs11591147, rs472495, rs505151) are significant and lie in locus 1.
+47. **The lead variant of locus 2 is written `chr1:53805966:C:C`** in the
+    protein file: effect allele and other allele are both C. This is the
+    error deCODE's readme describes for variants with more than two alleles.
+    The annotation file has the corrected other allele `!`, and `loci.csv`
+    uses that.
