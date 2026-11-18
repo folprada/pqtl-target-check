@@ -360,3 +360,42 @@ would deCODE do? What was checked, and what came out:
     (US National Institutes of Health), named in the plan, reports small r2
     values too and has a European panel. Its web service needs a personal
     token, which has to be requested with an e-mail address. Not done.
+
+## Step 8, the same variant in the cholesterol and heart-disease files (18 Nov 2026)
+
+62. **No effect had to be flipped.** All three files count the T allele of
+    rs11591147 (the CAD file writes it in lower case). The code established
+    this itself, by comparing each file's alleles with the wanted allele.
+    Frequency of T: 1.21% (deCODE), 1.63% (LDL file), 1.54% (CAD file).
+63. **The "UCL study" of the plan is Schmidt et al. 2019** (BMC
+    Cardiovascular Disorders 19:240); the guide named it after the file name
+    of its PDF. Its numbers were confirmed at the source: LDL -0.34 mmol/L
+    per allele of rs11591147 (95% CI -0.36 to -0.32), and an odds ratio for
+    heart attack of 0.53 (0.42 to 0.68) per 1 mmol/L lower LDL from a score of
+    four PCSK9 variants. The same paper quotes two results that matter for
+    Step 9: 0.44 (0.31 to 0.64) from Ference, which confirms the guide's own
+    conversion, and 0.60 (0.48 to 0.75) from Lotta, which used rs11591147
+    alone. That last one is the closest published match to what Step 9 does.
+64. **The unit of the LDL effect is not stated where it should be.** The
+    GLGC readme lists the column but not its unit. The file name says "INV",
+    and the paper's main text mentions inverse-normal transformation for
+    related analyses, so the effect is taken as SD of LDL per allele. The
+    paper's Supplementary Methods were not read. Step 9 converts SD to mmol/L
+    with an assumed factor and must say so.
+65. **The CAD row for this variant comes from the "Exome" meta-analysis**
+    (993,122 people, 137,383 cases). deCODE is one of the studies in it (CAD
+    readme), so the protein data and the CAD data share people. To state in
+    the report's limits.
+66. **Two more consistency checks passed on the way.** The CAD file's
+    `odds_ratio` equals exp(beta) (0.77776). And -log10 p recomputed from beta
+    and SE agrees with each file's own value: 116.40, 1389.29 and 27.88. So
+    in the LDL and CAD files too, the p-value is the plain two-sided normal
+    p-value of beta / SE.
+67. **The LDL file has 47,006,483 rows; the paper's Table 1 says "47 million"
+    variants for the European analysis.** A completeness check that Step 1
+    could not make, because the number was not known then.
+68. **Two publishers' pages do not open for scripts** (a robot check at PMC,
+    a login page at Nature). The three papers were read from copies at
+    escholarship.org, discovery.ucl.ac.uk and handls.nih.gov, whose text was
+    extracted with a small Python package (pypdf) installed in a throw-away
+    environment outside the project. It is not a requirement of the project.

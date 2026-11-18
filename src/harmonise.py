@@ -59,3 +59,39 @@ def trim_shared_letters(allele_a, allele_b):
     while len(a) > 1 and len(b) > 1 and a[0] == b[0]:
         a, b = a[1:], b[1:]
     return a, b
+
+
+# The partner of each DNA letter on the opposite strand of the double helix.
+COMPLEMENT = {"A": "T", "T": "A", "C": "G", "G": "C"}
+
+
+def is_strand_ambiguous(allele_a, allele_b):
+    """Return True for the variants whose strand cannot be told from the letters.
+
+    DNA has two strands, and each letter has a fixed partner on the other one:
+    A with T, C with G. A file that reads the other strand writes a G/T variant
+    as C/A, which is easy to spot and repair. But an A/T variant read from the
+    other strand is written T/A: the same two letters, swapped. The file then
+    looks as if it counted the other allele, and the sign of beta would be
+    flipped by mistake. The same holds for C/G. For these two pairs the letters
+    alone cannot tell which allele is meant.
+    """
+    a, b = allele_a.upper(), allele_b.upper()
+    return COMPLEMENT.get(a) == b
+
+
+def harmonise_to_allele(beta, freq, effect_allele, other_allele, wanted_allele):
+    """Express an effect and its allele frequency per copy of `wanted_allele`.
+
+    Returns a dictionary with "beta", "freq" and "flipped" (True if the file
+    counted the other allele, so that sign and frequency were switched).
+    Returns None if the wanted allele is not one of the two alleles.
+    """
+    effect, other = trim_shared_letters(effect_allele.upper(), other_allele.upper())
+    wanted = wanted_allele.upper()
+    if wanted == effect:
+        return {"beta": beta, "freq": freq, "flipped": False}
+    if wanted == other:
+        new_beta, new_freq = switch_effect_allele(beta, freq)
+        return {"beta": new_beta, "freq": new_freq, "flipped": True}
+    return None

@@ -9,9 +9,9 @@
 
 PYTHON ?= python
 
-.PHONY: all test step1 step2 step3 step4 step5 step6 step7
+.PHONY: all test step1 step2 step3 step4 step5 step6 step7 step8
 
-all: step1 step2 step3 step4 step5 step6 step7
+all: step1 step2 step3 step4 step5 step6 step7 step8
 
 test:
 	$(PYTHON) -m pytest -q
@@ -48,3 +48,7 @@ step6:
 # Step 7. Zoom into the cis region: regional plot, variant effect, correlations.
 step7:
 	$(PYTHON) src/07_cis_region.py
+
+# Step 8. The same variant in the cholesterol and heart-disease files.
+step8:
+	$(PYTHON) src/08_harmonise.py

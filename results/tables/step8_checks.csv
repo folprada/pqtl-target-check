@@ -1,0 +1,14 @@
+check,our_value,outside_value,source,result
+"The variant is found in all three files, at Ensembl's position for each build","pcsk9 1:55039974 (GRCh38, rsID and position); ldl 1:55505647 (GRCh37, rsID and position); cad 1:55505647 (GRCh37, position (file has no rsID column))",GRCh37 1:55505647; GRCh38 1:55039974,Ensembl (step1_ensembl_positions.csv),PASS
+All three files describe the same two alleles,pcsk9 G/T; ldl G/T; cad G/T,the same pair in each,the files themselves,PASS
+The two alleles are not a pair whose strand can be confused (A/T or C/G),G/T,"not A/T, not C/G","rule for comparing files (the plan, step 8)",PASS
+Frequency of the T allele in all three files,pcsk9 0.01208; ldl 0.0163; cad 0.0154,between 0.01 and 0.02,the plan (about 1 to 2%; UK Biobank: 0.0176885),PASS
+The T allele lowers PCSK9,-0.8924 SD per allele,negative,step 6 (three measuring methods),PASS
+The T allele lowers LDL cholesterol,-0.433696 per allele (SD of LDL per copy of the effect allele),negative; published -0.34 mmol/L per allele (95% CI -0.36 to -0.32),Schmidt 2019 (the UCL study of the plan),PASS
+The T allele lowers the risk of coronary artery disease,odds ratio 0.778 per allele (beta -0.25133779),below 1; rough guide 0.81 = 0.53 to the power 0.34,"Schmidt 2019, converted as in the plan",PASS
+CAD file: the odds ratio column equals exp(beta),exp(beta) = 0.77776,odds_ratio = 0.7777596,the CAD file itself,PASS
+-log10 p recomputed from beta and SE agrees with each file's own value within 1%,pcsk9 116.3968; ldl 1389.2854; cad 27.878,pcsk9 116.3996; ldl 1389.2854; cad 27.8781,the three files themselves,PASS
+Was any effect flipped to count the wanted allele?,"pcsk9: file counts T, flipped no; ldl: file counts T, flipped no; cad: file counts t, flipped no",,the files themselves,INFO
+People behind each estimate for this variant,"pcsk9 35,363; ldl 1,224,401; cad 993,122; CAD cases 137,383","LDL file, all Europeans: 1,320,016","the files; Graham 2021, Table 1",INFO
+Which CAD meta-analysis the row for this variant comes from,Exome,"deCODE is one of the studies in it (CAD readme), so the protein data and the CAD data share people",CAD readme (READMEEU.txt),INFO
+Rows in the LDL file,"47,006,483",47 million variants in the European analysis,"Graham 2021, Table 1",INFO

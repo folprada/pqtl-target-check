@@ -2,7 +2,8 @@
 
 import pytest
 
-from harmonise import beta_for_allele, switch_effect_allele, trim_shared_letters
+from harmonise import (beta_for_allele, harmonise_to_allele, is_strand_ambiguous,
+                       switch_effect_allele, trim_shared_letters)
 
 
 def test_switching_flips_sign_and_frequency():
@@ -64,3 +65,37 @@ def test_trim_leaves_simple_pairs_alone():
 def test_trim_cannot_work_on_equal_alleles_or_the_placeholder():
     assert trim_shared_letters("CGGA", "CGGA") == ("CGGA", "CGGA")
     assert trim_shared_letters("ACTTT", "!") == ("ACTTT", "!")
+
+
+def test_strand_trap_pairs():
+    # A/T and C/G read the same on both strands, with the alleles swapped.
+    assert is_strand_ambiguous("A", "T")
+    assert is_strand_ambiguous("T", "A")
+    assert is_strand_ambiguous("C", "G")
+    assert is_strand_ambiguous("g", "c")
+
+
+def test_pairs_that_are_safe():
+    # G/T (our variant) becomes C/A on the other strand: clearly different letters.
+    assert not is_strand_ambiguous("G", "T")
+    assert not is_strand_ambiguous("A", "G")
+    assert not is_strand_ambiguous("C", "T")
+    assert not is_strand_ambiguous("T", "TGACA")      # an insertion
+
+
+def test_harmonise_when_the_file_already_counts_the_wanted_allele():
+    result = harmonise_to_allele(-0.25, 0.015, "t", "g", wanted_allele="T")
+    assert result == {"beta": -0.25, "freq": 0.015, "flipped": False}
+
+
+def test_harmonise_when_the_file_counts_the_other_allele():
+    # File: G is the effect allele, beta +0.43, frequency of G 0.984.
+    # Per copy of T: beta -0.43, frequency 0.016.
+    result = harmonise_to_allele(0.43, 0.984, "G", "T", wanted_allele="T")
+    assert result["beta"] == -0.43
+    assert result["freq"] == pytest.approx(0.016)
+    assert result["flipped"] is True
+
+
+def test_harmonise_refuses_an_allele_that_is_not_there():
+    assert harmonise_to_allele(0.43, 0.984, "G", "A", wanted_allele="T") is None

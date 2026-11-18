@@ -18,6 +18,9 @@ variant:
   # The name by which the variant is known: amino acid 46 of the protein
   # changes from R (arginine) to L (leucine). Step 7 checks this at Ensembl.
   alias: R46L
+  # Every effect in steps 8 and 9 is expressed per copy of this allele, the
+  # one that lowers PCSK9 (the plan: "all per T allele").
+  effect_allele: T
   # Positions written in the plan. Step 1 checks them against Ensembl.
   guide_position_grch38: 55039974
   guide_position_grch37: 55505647
@@ -40,6 +43,12 @@ checks:
   # Fixed before lambda was computed.
   lambda_min: 0.98
   lambda_max: 1.10
+  # Step 8: the frequency of the T allele must be "about 1 to 2%" in all
+  # three files (the plan). 98% would mean the wrong allele is counted.
+  allele_freq_min: 0.01
+  allele_freq_max: 0.02
+  # Step 8: our own -log10 p (from beta and SE) against each file's own value.
+  neglog10p_relative_tolerance: 0.01
 
 significance:
   # Genome-wide significance as used in the paper: 0.05 / 27.2 million tests.
@@ -107,6 +116,31 @@ outside_values:
       - {rsid: rs673548, effect_allele: A, other_allele: G, beta: 0.036, region: APOB}
       - {rsid: rs58542926, effect_allele: T, other_allele: C, beta: -0.048, region: 19p13.11 (TM6SF2)}
       - {rsid: rs71180459, effect_allele: T, other_allele: TG, beta: 0.040, region: 19q13.41}
+
+  schmidt_2019:
+    what: >
+      "the UCL study" of the plan: four PCSK9 variants, lipids and disease,
+      Schmidt et al., BMC Cardiovascular Disorders 2019
+    source: https://doi.org/10.1186/s12872-019-1187-z
+    source_note: >
+      read from the copy at discovery.ucl.ac.uk named in the plan; the numbers
+      are in the Abstract and in the Results
+    rsid: rs11591147
+    ldl_mmol_per_allele: -0.34          # 95% CI -0.36 to -0.32, LDL-lowering allele
+    ldl_mmol_per_allele_ci: [-0.36, -0.32]
+    mi_odds_ratio_per_mmol_lower_ldl: 0.53      # four-variant score, 95,865 cases
+    mi_odds_ratio_per_mmol_lower_ldl_ci: [0.42, 0.68]
+    t2dm_odds_ratio_per_mmol_lower_ldl: 1.29    # type 2 diabetes, for step 10
+    t2dm_odds_ratio_per_mmol_lower_ldl_ci: [1.11, 1.50]
+    # Two results of other studies that this paper quotes, per 1 mmol/L lower LDL:
+    quoted_lotta_rs11591147_mi_odds_ratio: 0.60        # 95% CI 0.48 to 0.75
+    quoted_ference_mi_odds_ratio: 0.44                 # 95% CI 0.31 to 0.64
+  glgc_2021:
+    what: the cholesterol study behind the LDL file, Graham et al., Nature 2021
+    source: https://doi.org/10.1038/s41586-021-04064-3
+    source_note: Table 1, row "European"; read from the copy at handls.nih.gov
+    european_sample_size: 1320016
+    european_variants: 47 million
 
 plots:
   # The seed makes the "random" choice of points the same on every run.
@@ -237,10 +271,11 @@ tables:
     col_effect_allele_freq: POOLED_ALT_AF
     col_beta: EFFECT_SIZE
     col_se: SE
-    beta_units: >
-      per copy of the effect allele, on the scale of inverse-normal transformed
-      LDL (taken from "INV" in the file name; the readme does not state the
-      unit, to be confirmed in the paper's Methods before Step 8)
+    beta_units: SD of LDL per copy of the effect allele (inverse-normal transformed LDL)
+    notes: >
+      The unit is taken from "INV" in the file name. The readme does not state
+      it, and the paper's main text states this transformation only for
+      related analyses (NOTES.md, item 64).
 
   cad:
     path: data/raw/GCST90132314_buildGRCh37.tsv
