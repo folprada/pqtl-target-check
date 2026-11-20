@@ -97,14 +97,16 @@ region_start = gene_start - flank
 region_end = gene_end + flank
 
 variants = query_dicts("""
-    SELECT Pos AS pos, Name AS name, rsids, effectAllele, Beta, SE, ImpMAF,
+    SELECT Pos AS pos, Name AS name, rsids, effectAllele, effectAlleleFreq, Beta, SE, ImpMAF,
            minus_log10_pval AS neglog10p
     FROM qc WHERE Chrom = ? AND Pos BETWEEN ? AND ?
     ORDER BY Pos, Name
 """, [chrom, region_start, region_end])
 significant = [v for v in variants if v["neglog10p"] > threshold]
-print(f"Region {chrom}:{region_start:,}-{region_end:,}: {len(variants):,} variants, "
-      f"{len(significant)} above the significance line")
+# One row is one allele tested at one position; a position can have several rows.
+n_significant_positions = len({v["pos"] for v in significant})
+print(f"Region {chrom}:{region_start:,}-{region_end:,}: {len(variants):,} rows, "
+      f"{len(significant)} above the significance line, at {n_significant_positions} positions")
 
 lead = max(variants, key=lambda v: (v["neglog10p"], v["name"]))
 lead_rsids = (lead["rsids"] or "").split(",")
@@ -213,7 +215,12 @@ others = [{"name": s["name"], "what": "cis signal listed in the paper"} for s in
 for locus in read_csv(tables_dir / "loci.csv"):
     if locus["chromosome"] == chrom and locus["lead_variant"] != lead["name"]:
         others.append({"name": locus["lead_variant"],
-                       "what": f"lead variant of our locus {locus['locus']}"})
+                       "what": f"lead variant of our locus {locus['locus']}",
+                       # Step 5: this row may be the same test as a row with
+                       # another name. If it has no rsID of its own, the rsID
+                       # of that twin can be asked instead.
+                       "twin": locus["lead_same_test_as_excluded_variant"],
+                       "twin_rsid": locus["lead_same_test_as_excluded_rsid"]})
 details = {v["name"]: v for v in query_dicts(
     "SELECT Name AS name, Pos AS pos, rsids, ImpMAF, minus_log10_pval AS neglog10p "
     "FROM qc WHERE Chrom = ? AND Name IN (SELECT unnest(?))", [chrom, [o["name"] for o in others]])}
@@ -225,11 +232,13 @@ saved_ld = {} if refresh else {r["variant"]: r for r in read_csv(ld_path)}
 ld_rows = []
 for other in others:
     d = details[other["name"]]
-    other_rsid = (d["rsids"] or "").split(",")[0]
+    own_rsid = (d["rsids"] or "").split(",")[0]
+    other_rsid = own_rsid or other.get("twin_rsid", "")
     row = {
         "lead_variant": rsid,
         "variant": other["name"],
         "rsid": other_rsid,
+        "rsid_taken_from": "" if own_rsid or not other_rsid else f"{other['twin']}, the same test (step 5)",
         "what": other["what"],
         "position": d["pos"],
         "genome_build": genome_build,
@@ -238,7 +247,7 @@ for other in others:
         "minus_log10_p": d["neglog10p"],
     }
     saved = saved_ld.get(other["name"])
-    if saved and saved["ld_status"] != "service did not answer":
+    if saved and saved["ld_status"] != "service did not answer" and saved["rsid"] == other_rsid:
         for key in ("ld_status", "populations", "r2", "d_prime", "reading", "source", "retrieved"):
             row[key] = saved[key]
     elif not other_rsid:
@@ -424,6 +433,7 @@ summary = {
     "genome_build": genome_build,
     "variants_in_region": len(variants),
     "significant_variants_in_region": len(significant),
+    "significant_positions_in_region": n_significant_positions,
     "lead_variant": lead["name"],
     "lead_rsid": rsid,
     "lead_effect_allele": effect_allele,
@@ -431,7 +441,9 @@ summary = {
     "lead_se": lead["SE"],
     "lead_minus_log10_p": lead["neglog10p"],
     "lead_maf_percent": round(lead["ImpMAF"] * 100, 3),
+    "lead_effect_allele_freq_percent": round(lead["effectAlleleFreq"] * 100, 3),
     "lead_letters_after_gene_start": lead["pos"] - gene_start,
+    "gene_annotation": gene_row["annotation"],
     "vep_consequence": as_expected[0]["consequence"] if as_expected else "",
     "vep_amino_acid_change": f"{expected_change} at position {expected_position}" if as_expected else "",
     "paper_further_cis_signals": len(paper_signals),
@@ -444,14 +456,17 @@ write_csv(tables_dir / "step7_cis_summary.csv", [summary])
 sentences = [
     f"The strongest association with the {gene} level in the whole genome is {rsid} ({alias}), "
     f"which lies inside the {gene} gene, {summary['lead_letters_after_gene_start']} DNA letters "
-    f"after its start: each {effect_allele} allele goes with a {gene} level that is "
+    f"after its start in the gene catalogue used ({summary['gene_annotation']}): each "
+    f"{effect_allele} allele goes with a {gene} level that is "
     f"{abs(lead['Beta']):.2f} SD {'lower' if lead['Beta'] < 0 else 'higher'} "
-    f"(−log10 p = {lead['neglog10p']:.1f}, frequency of the allele {summary['lead_maf_percent']:.1f}%).",
+    f"(−log10 p = {lead['neglog10p']:.1f}, frequency of the {effect_allele} allele "
+    f"{summary['lead_effect_allele_freq_percent']:.1f}%).",
 
     f"Ensembl's Variant Effect Predictor classifies this allele as a missense variant of {gene} "
     f"that changes amino acid {expected_position} of the protein from {alias[0]} to {alias[-1]}.",
 
-    f"Within {flank / MB:.0f} Mb of the gene, {len(significant)} variants pass the significance line, "
+    f"Within {flank / MB:.0f} Mb of the gene, {len(significant)} rows of deCODE's file, at "
+    f"{n_significant_positions} positions, pass the significance line, "
     f"and the paper's conditional analysis finds {len(paper_signals)} further signals near the gene, "
     f"so the region holds more than one signal; grouping by distance cannot separate them, and "
     f"public reference data (1000 Genomes, no Icelanders) gave a correlation with {alias} for only "

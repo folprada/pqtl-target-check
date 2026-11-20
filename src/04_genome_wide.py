@@ -21,6 +21,7 @@ import math
 import duckdb
 import numpy as np
 
+from checks import result_text
 from common import PROJECT_DIR, load_config
 from plot_style import (BLUE, BLUE_DARK, BLUE_LIGHT, AXIS, DPI, TEXT_SECONDARY,
                         apply_style, light_horizontal_grid, plt)
@@ -54,13 +55,15 @@ def write_csv(path, rows):
 checks = []
 
 
-def add_check(check, our_value, outside_value, source, passed):
+def add_check(check, our_value, outside_value, source, passed, safeguard=False):
+    """passed: True -> PASS, False -> FAIL, None -> INFO (reported, not judged).
+    safeguard=True: a test of the program's own bookkeeping (src/checks.py)."""
     checks.append({
         "check": check,
         "our_value": our_value,
         "outside_value": outside_value,
         "source": source,
-        "result": "PASS" if passed else "FAIL",
+        "result": result_text(passed, safeguard),
     })
 
 
@@ -133,6 +136,7 @@ add_check(
     "equal to 4 decimals",
     "two separate calculations on the same file",
     all(r["lambda"] == r["lambda_by_sql"] for r in lambda_rows),
+    safeguard=True,      # the same numbers and the same constant, computed twice
 )
 n_in_classes = sum(r["n_variants"] for r in lambda_rows[1:])
 add_check(
@@ -141,6 +145,7 @@ add_check(
     n_qc,
     "rows in pcsk9_qc.parquet",
     n_in_classes == n_qc == lambda_rows[0]["n_variants"],
+    safeguard=True,      # every row gets one of the three classes in step 3
 )
 
 # ---------------------------------------------------------------------------
@@ -268,6 +273,7 @@ add_check(
     n_significant,
     "count in pcsk9_qc.parquet",
     n_drawn_significant == n_significant,
+    safeguard=True,      # every row above manhattan_keep_all_above is drawn
 )
 write_csv(tables_dir / "step4_plot_summary.csv", [{
     "variants_in_qc_file": n_qc,
@@ -291,6 +297,7 @@ for c in checks:
     print(f"{c['result']}  {c['check']}: ours {c['our_value']}, outside {c['outside_value']}")
 
 n_failed = sum(c["result"] == "FAIL" for c in checks)
+n_passed = sum(c["result"] == "PASS" for c in checks)
 if n_failed:
-    raise SystemExit(f"\nSTOP: {n_failed} of {len(checks)} checks failed.")
-print(f"\nAll {len(checks)} checks passed.")
+    raise SystemExit(f"\nSTOP: {n_failed} of {len(checks)} rows failed.")
+print(f"\nAll {n_passed} checks passed ({len(checks) - n_passed} more rows are safeguards or information).")

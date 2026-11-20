@@ -165,6 +165,11 @@ for p in paper:
         "beta_ok": "yes" if abs(v["Beta"] - paper_beta_ours) <= beta_tolerance else "no",
         "same_sign": "yes" if v["Beta"] * paper_beta_ours > 0 else "no",
         "minus_log10_p_ok": "yes" if abs(v["minus_log10_pval"] - paper_p) <= p_tolerance * paper_p else "no",
+        # The paper prints 2 decimals. Is our number, rounded the same way, equal to it?
+        "beta_equal_after_rounding": "yes" if abs(round(v["Beta"], 2) - paper_beta_ours) < 1e-9 else "no",
+        "minus_log10_p_difference": round(v["minus_log10_pval"] - paper_p, 4),
+        "minus_log10_p_equal_after_rounding":
+            "yes" if abs(round(v["minus_log10_pval"], 2) - paper_p) < 1e-9 else "no",
         # Which of the paper's two versions is our value closer to?
         "closer_to": "unadj." if abs(v["minus_log10_pval"] - paper_p) <= abs(v["minus_log10_pval"] - paper_p_adj) else "adj.",
         "significant_in_our_file": "yes" if v["minus_log10_pval"] > threshold else "no",
@@ -243,6 +248,28 @@ add_check("The paper's trans lead variants are lead variants of our loci",
           PAPER, n_trans_lead == len(paper_trans))
 
 # --- Reported, not judged.
+# The tolerances above allow more than rounding. How many rows are equal to
+# the paper's printed digits, and which differ by more than one unit of the
+# last digit?
+def short_name(row):
+    return str(row["paper_variant"]).split(",")[0]
+
+
+n_beta_equal = sum(row["beta_equal_after_rounding"] == "yes" for row in found)
+n_p_equal = sum(row["minus_log10_p_equal_after_rounding"] == "yes" for row in found)
+beta_not_equal = [f"{short_name(row)} ({row['our_beta']} / {row['paper_beta_unadj_for_our_effect_allele']})"
+                  for row in found if row["beta_equal_after_rounding"] == "no"]
+p_last_digit = [row for row in found if row["minus_log10_p_equal_after_rounding"] == "no"
+                and abs(row["minus_log10_p_difference"]) <= 0.015]
+p_more = [f"{short_name(row)} ({row['our_minus_log10_p']} / {row['paper_minus_log10_p_unadj']})"
+          for row in found if abs(row["minus_log10_p_difference"]) > 0.015]
+add_check("Rows equal to the paper after rounding our value to the paper's 2 decimals",
+          f"beta: {n_beta_equal} of {len(found)}"
+          + (f", not {'; '.join(beta_not_equal)}" if beta_not_equal else "")
+          + f". -log10 p: {n_p_equal} of {len(found)} equal, {len(p_last_digit)} differ by one unit of the "
+          f"last digit, {len(p_more)} by more: {'; '.join(p_more)}",
+          "written as ours / paper's; all are inside the tolerances of the checks above",
+          PAPER, None)
 n_unadj = sum(row["closer_to"] == "unadj." for row in found)
 add_check("Our -log10 p is closer to the paper's unadjusted than to its adjusted value",
           f"{n_unadj} of {len(found)} rows", "", PAPER, None)
@@ -254,8 +281,11 @@ add_check(f"Start of the {gene} gene",
           f"{gene_row['chromosome']}:{paper[0]['TSS (prot.)']}",
           PAPER + ", column TSS (prot.)", None)
 n_paper_cis = sum(row["paper_cis_or_trans"] == "cis" for row in comparison)
+n_same_chromosome = sum(row["cis_or_trans"] == "trans (same chromosome)" for row in our_loci)
+n_other_chromosome = sum(row["cis_or_trans"] == "trans" for row in our_loci)
 add_check("Number of signals",
-          f"{len(our_loci)} loci by distance: {len(our_cis)} cis, {len(our_loci) - len(our_cis)} others",
+          f"{len(our_loci)} loci by distance: {len(our_cis)} cis, {n_same_chromosome} on the gene's chromosome "
+          f"beyond the window, {n_other_chromosome} on other chromosomes",
           f"{len(comparison)} associations: {n_paper_cis} cis in one region, {len(paper_trans)} trans",
           PAPER, None)
 
@@ -308,7 +338,10 @@ for locus in our_loci:
         "nearest_gene": locus["nearest_gene"],
         "relation_to_paper": relation,
         "paper_signals_within_window": "; ".join(str(p["paper_variant"]) for p in nearby),
-        "likely_explanation": EXPLANATION[relation],
+        "likely_explanation": EXPLANATION[relation] + (
+            f"; also, the lead row is the same test as {locus['lead_same_test_as_excluded_variant']} "
+            f"({locus['lead_same_test_as_excluded_rsid']}), which is on deCODE's excluded list (step 5)"
+            if locus["lead_same_test_as_excluded_variant"] else ""),
     })
     print(f"our locus {locus['locus']:>2} {chrom}:{pos:<10} {relation}")
 write_csv(tables_dir / "step6_our_loci_vs_paper.csv", our_vs_paper)

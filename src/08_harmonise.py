@@ -22,6 +22,7 @@ import math
 
 import duckdb
 
+from checks import result_text
 from common import PROJECT_DIR, load_config, normalise_chromosome
 from harmonise import harmonise_to_allele, is_strand_ambiguous, trim_shared_letters
 from stats import neglog10_p_from_z
@@ -59,11 +60,11 @@ def query_dicts(sql, params=None):
 checks = []
 
 
-def add_check(check, our_value, outside_value, source, passed):
-    """passed: True -> PASS, False -> FAIL, None -> INFO (reported, not judged)."""
-    result = "INFO" if passed is None else ("PASS" if passed else "FAIL")
+def add_check(check, our_value, outside_value, source, passed, safeguard=False):
+    """passed: True -> PASS, False -> FAIL, None -> INFO (reported, not judged).
+    safeguard=True: a test of the program's own bookkeeping (src/checks.py)."""
     checks.append({"check": check, "our_value": our_value, "outside_value": outside_value,
-                   "source": source, "result": result})
+                   "source": source, "result": result_text(passed, safeguard)})
 
 
 # Where Ensembl puts the variant on each genome build (saved in step 1).
@@ -179,6 +180,7 @@ add_check(
     "; ".join(f"{b} {e['chromosome']}:{e['position']}" for b, e in sorted(ensembl.items())),
     "Ensembl (step1_ensembl_positions.csv)",
     len(rows) == 3,
+    safeguard=True,      # the script has already stopped if a file had no such row
 )
 pairs = {key: "/".join(sorted(pair)) for key, pair in allele_pairs.items()}
 add_check(
@@ -263,11 +265,27 @@ add_check(
     + f"; CAD cases {int(round(by_key['cad']['cases'])):,}",
     f"LDL file, all Europeans: {outside['glgc_2021']['european_sample_size']:,}",
     "the files; Graham 2021, Table 1", None)
+# The CAD readme lists the studies of each meta-analysis on one line, for
+# example:  'Exome' (n=11): UK Biobank, CARDIoGRAMplusC4D-Exome, ...
+meta_analysis = by_key["cad"]["meta_analysis"]
+cad_readme = (PROJECT_DIR / "data/raw/READMEEU.txt").read_text(encoding="utf-8")
+study_lines = [line for line in cad_readme.splitlines() if line.startswith(f"'{meta_analysis}'")]
+if len(study_lines) != 1:
+    raise SystemExit(f"STOP: the CAD readme has {len(study_lines)} lines for the meta-analysis "
+                     f"'{meta_analysis}', expected 1")
+studies = [name.strip() for name in study_lines[0].split(":", 1)[1].split(",")]
+in_both = [name for name in ("deCODE", "UK Biobank") if name in studies]
 add_check(
     "Which CAD meta-analysis the row for this variant comes from",
-    by_key["cad"]["meta_analysis"],
-    "deCODE is one of the studies in it (CAD readme), so the protein data and the CAD data share people",
+    f"{meta_analysis} ({len(studies)} studies; among them: {', '.join(in_both) if in_both else 'neither deCODE nor UK Biobank'})",
+    "deCODE measured the protein, so the protein data and the CAD data share people",
     "CAD readme (READMEEU.txt)", None)
+add_check(
+    "People shared between the LDL data and the CAD data",
+    f"UK Biobank is {'one' if 'UK Biobank' in studies else 'not one'} of the studies of the CAD meta-analysis "
+    f"'{meta_analysis}'",
+    " ".join(outside["glgc_2021"]["shared_people"].split()),
+    "CAD readme (READMEEU.txt); Graham 2021, Methods (PubMed Central PMC8730582)", None)
 ldl_rows = con.execute(f"SELECT count(*) FROM read_parquet('{interim_dir / 'ldl_raw.parquet'}')").fetchall()[0][0]
 add_check(
     "Rows in the LDL file",
@@ -280,7 +298,7 @@ print()
 for c in checks:
     print(f"{c['result']}  {c['check']}: ours {c['our_value']} | outside {c['outside_value']}")
 n_failed = sum(c["result"] == "FAIL" for c in checks)
-n_judged = sum(c["result"] != "INFO" for c in checks)
+n_passed = sum(c["result"] == "PASS" for c in checks)
 if n_failed:
-    raise SystemExit(f"\nSTOP: {n_failed} of {n_judged} checks failed.")
-print(f"\nAll {n_judged} checks passed ({len(checks) - n_judged} more rows are information).")
+    raise SystemExit(f"\nSTOP: {n_failed} of {len(checks)} rows failed.")
+print(f"\nAll {n_passed} checks passed ({len(checks) - n_passed} more rows are safeguards or information).")

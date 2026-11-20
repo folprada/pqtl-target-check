@@ -1,6 +1,8 @@
 check,our_value,outside_value,source,result
 Significance threshold equals 0.05 / number of variants tested (2 digits),1.8e-09,1.8e-09,Ferkingstad 2021: 0.05 / 27.2 million,PASS
-Every significant variant belongs to exactly one locus,743,743,number of significant variants,PASS
-No two lead variants lie within the window of each other,0 pairs,0 pairs,the grouping rule,PASS
+Every significant row belongs to exactly one locus,743,743,number of significant rows,SAFEGUARD
+No two lead variants lie within the window of each other,0 pairs,0 pairs,the grouping rule,SAFEGUARD
 There is a cis locus at PCSK9,"1 cis locus/loci, lead rs11591147",at least 1,"the plan, verification check 6",PASS
 rs11591147 is strongly associated (above the significance line),-log10 p 116.39957,above 8.74,"the plan, verification check 6",PASS
+"Significant rows, and the different positions they stand for",743 rows at 688 positions,"a position with several alleles has several rows, and two rows can state one test",the QC file itself,INFO
+Lead variants that are the same test as a variant on deCODE's excluded list,"locus 2: chr1:53805966:C:C (-log10 p 75.22738) is the mirror of chr1:53805966:A:C (rs995135773); strongest row of the locus at another position: rs779177629, -log10 p 9.04891","kept, because deCODE's annotation file (its list of variants that are not excluded) keeps the row","deCODE excluded-variants file, annotation file and protein file",INFO

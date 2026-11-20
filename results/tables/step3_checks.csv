@@ -8,3 +8,5 @@ Effect allele is the same in the protein file and the annotation file,0 of 27133
 Effect allele frequency is between 0 and 1,0 rows outside,0 rows,deCODE annotation file,PASS
 "Smaller of (f, 1 - f) from the annotation file matches ImpMAF of the protein file",0 of 27133665 rows differ by more than 1.1e-05; largest difference 0.000010,0 rows differ,deCODE annotation file against protein file,PASS
 Our -log10 p (from Beta and SE) correlates with the file's minus_log10_pval,correlation 1.000000,above 0.99,the protein file itself,PASS
+Our -log10 p differs from the file's minus_log10_pval by no more than the limit in any row,largest difference 0.0079,at most 0.05,the protein file itself,PASS
+"Rows of the QC file, and the different positions they stand for",27133666 rows at 23733445 positions,"a position with several alleles has several rows; the paper's 27.2 million variants tested is close to the number of rows, not of positions",the QC file itself; Ferkingstad 2021,INFO

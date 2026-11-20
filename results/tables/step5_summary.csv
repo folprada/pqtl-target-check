@@ -1,2 +1,2 @@
-variants_in_qc_file,significant_variants,loci,cis_loci,trans_loci_on_other_chromosomes,trans_loci_on_the_gene_chromosome,window,significance_minus_log10_p,gene,gene_start,genome_build,paper_ST10_variants,paper_ST10_variants_located
-27133666,743,15,1,8,6,1000000,8.7447,PCSK9,55039445,GRCh38,595,595
+rows_in_qc_file,significant_rows,significant_positions,loci,cis_loci,trans_loci_on_other_chromosomes,trans_loci_on_the_gene_chromosome,loci_led_by_the_twin_of_an_excluded_variant,window,significance_minus_log10_p,gene,gene_start,genome_build,paper_ST10_variants,paper_ST10_variants_located
+27133666,743,688,15,1,8,6,1,1000000,8.7447,PCSK9,55039445,GRCh38,595,595

@@ -39,6 +39,16 @@ checks:
   maf_tolerance: 0.000011
   # Our own -log10 p must correlate with the file's above this (the plan).
   min_pvalue_correlation: 0.99
+  # ... and must not differ from the file's by more than this in any row.
+  # Correlation alone ignores scale, so it would not notice a wrong unit. The
+  # smallest unit mistake we can think of, a one-sided p-value in place of a
+  # two-sided one, shifts every -log10 p by 0.30 (log10 of 2); a natural
+  # logarithm in place of log10 multiplies it by 2.3. The file rounds Beta to
+  # 4 and SE to 6 decimals, which can move our value by up to about 0.02 in
+  # the strongest rows. The limit lies between the two.
+  # Not set blind: added on 20 Nov 2026 after a review, when the largest
+  # difference (0.0079) was already known.
+  max_pvalue_difference: 0.05
   # Lambda of all variants must lie in this range (the plan, rule of thumb).
   # Fixed before lambda was computed.
   lambda_min: 0.98
@@ -199,6 +209,25 @@ outside_values:
     source_note: Table 1, row "European"; read from the copy at handls.nih.gov
     european_sample_size: 1320016
     european_variants: 47 million
+    # From the Methods, read on 20 Nov 2026 in the open copy at PubMed Central
+    # (PMC8730582), fetched through the NCBI web service.
+    methods_source: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=8730582
+    # How LDL was prepared before the association test. This is why the
+    # effect size in the LDL file is in SD units.
+    methods_phenotype: >
+      "Residuals were generated separately in males and females adjusting for
+      age, age2, principal components of ancestry, and any necessary
+      study-specific covariates. [...] Inverse normalization was then done on
+      the residual values. Individuals on cholesterol lowering medication had
+      their pre-medication levels approximated by dividing the LDL-C value by
+      0.7 [...]"
+    # People shared with the other data sets (used by an information row of step 8).
+    shared_people: >
+      UK Biobank is part of the LDL data: the LDL study tested its scores on
+      "UK Biobank individuals not present in datasets used to generate the
+      summary statistics". deCODE probably is too: the Methods name "deCode
+      association software" among the programs its cohorts used, and deCODE
+      staff are among the authors.
 
 plots:
   # The seed makes the "random" choice of points the same on every run.
@@ -331,9 +360,11 @@ tables:
     col_se: SE
     beta_units: SD of LDL per copy of the effect allele (inverse-normal transformed LDL)
     notes: >
-      The unit is taken from "INV" in the file name. The readme does not state
-      it, and the paper's main text states this transformation only for
-      related analyses (NOTES.md, item 64).
+      The readme does not state the unit. "INV" in the file name points to an
+      inverse normal transformation, and the paper's Methods confirm it: LDL
+      was adjusted for age, sex and ancestry, and the remainder was
+      inverse-normalised before the association test (outside_values,
+      glgc_2021, methods_phenotype). So 1 unit is 1 SD of adjusted LDL.
 
   cad:
     path: data/raw/GCST90132314_buildGRCh37.tsv
@@ -477,15 +508,14 @@ verification_document:
       checked_against: The file itself
       rows:
         - [step3_checks.csv, "Our -log10 p (from Beta and SE) correlates with the file's minus_log10_pval"]
+        - [step3_checks.csv, "Our -log10 p differs from the file's minus_log10_pval by no more than the limit in any row"]
       note: >
-        Correlation alone would not notice a wrong unit, for example a natural
-        logarithm in place of log10, because correlation ignores scale. The
-        largest difference between our value and the file's does notice it.
-        Step 3 computes that difference too; it is reported in the table
-        below, not judged.
-      also_show:
-        table: step3_pvalue_comparison.csv
-        columns: [rows, correlation, largest_absolute_difference, rows_within_0.01, genome_build]
+        The plan asks for the correlation only. Correlation ignores scale, so
+        on its own it would not notice a wrong unit, for example a natural
+        logarithm in place of log10. The second row was added after the
+        review: it judges the largest difference between our value and the
+        file's. Its limit was set when that difference was already known
+        (config.yaml, checks, max_pvalue_difference).
 
     - number: 4
       check: Lambda
@@ -663,13 +693,12 @@ verification_document:
       "FOURIER per 1 mmol/L if the LDL reduction is read from the medians of
       its abstract" shows what changes with the abstract's own numbers.
     - >
-      The unit of the effect size in the LDL file. The file's readme does not
-      state it. It is read as SD of LDL, from "INV" (inverse normal
-      transformation) in the file name.
-    - >
       The size of 1 SD of LDL in mmol/L among the people of the LDL file.
-      The main result uses the SD of LDL in UK Biobank (Richardson et al.
-      2020); the other sizes are shown beside it.
+      The LDL study adjusted LDL for age, sex and ancestry and then
+      inverse-normalised it (its Methods), so its effects are in SD of
+      adjusted LDL, and no table gives that SD in mmol/L. The main result
+      uses the SD of LDL in UK Biobank (Richardson et al. 2020); the other
+      sizes are shown beside it.
     - >
       Why the protein file lacks some variants that deCODE's own lists
       contain. Where they lie is in results/tables/step2_missing_regions.csv.

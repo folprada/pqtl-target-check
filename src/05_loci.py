@@ -4,12 +4,19 @@
   2. group them by distance into loci (src/loci.py),
   3. label each locus cis or trans from the position of the protein's gene,
   4. add the nearest protein-coding gene (with an official name) of each lead variant,
-  5. note which loci hold a variant of the paper's Supplementary Table 10.
+  5. note which loci hold a variant of the paper's Supplementary Table 10,
+  6. flag a lead variant that is the same test as a variant deCODE excludes.
 
-Reads data/interim/pcsk9_qc.parquet (step 3) and the paper's Excel file.
+A word on counting: one row of deCODE's file is one allele tested at one
+position. A position with several alleles has several rows, and two of them
+can state the same test (src/harmonise.py, is_same_test_mirrored). This step
+therefore counts rows and, next to them, different positions.
+
+Reads data/interim/pcsk9_qc.parquet (step 3), pcsk9_raw.parquet and
+excluded_raw.parquet (step 2), and the paper's Excel file.
 Writes, in results/tables/:
   loci.csv                    one row per locus (the result of this step)
-  step5_locus_members.csv     every significant variant with the locus it belongs to
+  step5_locus_members.csv     every significant row with the locus it belongs to
   step5_gene_position.csv     where the protein's gene sits (saved answer of UCSC)
   step5_nearest_genes.csv     nearest gene per lead variant (saved answers of UCSC)
   step5_named_variants.csv    the four variants named by an independent study
@@ -28,13 +35,17 @@ from datetime import date
 import duckdb
 import openpyxl
 
+from checks import result_text
 from common import PROJECT_DIR, load_config
 from genes import gene_position, genes_in_region, read_table, write_table
+from harmonise import is_same_test_mirrored
 from loci import cis_or_trans, gene_start_position, group_by_distance, nearest_genes
 
 config = load_config()
 tables_dir = PROJECT_DIR / "results/tables"
 qc_path = PROJECT_DIR / "data/interim/pcsk9_qc.parquet"
+raw_path = PROJECT_DIR / "data/interim/pcsk9_raw.parquet"
+excluded_path = PROJECT_DIR / "data/interim/excluded_raw.parquet"
 gene = config["protein"]["gene"]
 seqid = config["protein"]["seqid"]
 rsid_of_interest = config["variant"]["rsid"]
@@ -45,35 +56,40 @@ refresh = "--refresh" in sys.argv
 
 con = duckdb.connect()
 con.execute(f"CREATE VIEW qc AS SELECT * FROM read_parquet('{qc_path}')")
+con.execute(f"CREATE VIEW raw AS SELECT * FROM read_parquet('{raw_path}')")
+con.execute(f"CREATE VIEW excluded AS SELECT * FROM read_parquet('{excluded_path}')")
 
 checks = []
 
 
-def add_check(check, our_value, outside_value, source, passed):
+def add_check(check, our_value, outside_value, source, passed, safeguard=False):
+    """passed: True -> PASS, False -> FAIL, None -> INFO (reported, not judged).
+    safeguard=True: a test of the program's own bookkeeping (src/checks.py)."""
     checks.append({
         "check": check,
         "our_value": our_value,
         "outside_value": outside_value,
         "source": source,
-        "result": "PASS" if passed else "FAIL",
+        "result": result_text(passed, safeguard),
     })
 
 
 # ---------------------------------------------------------------------------
-# 1. The significant variants
+# 1. The significant rows
 # ---------------------------------------------------------------------------
 n_qc = con.execute("SELECT count(*) FROM qc").fetchall()[0][0]
 result = con.execute(f"""
     SELECT Chrom AS chrom, Pos AS pos, Name AS name, rsids,
            effectAllele, otherAllele, annotOtherAllele, effectAlleleFreq, ImpMAF,
-           Beta, SE, minus_log10_pval AS neglog10p, freq_class
+           Beta, SE, N, minus_log10_pval AS neglog10p, freq_class
     FROM qc
     WHERE minus_log10_pval > {threshold}
 """)
 column_names = [d[0] for d in result.description]
 variants = [dict(zip(column_names, row)) for row in result.fetchall()]
-print(f"{n_qc:,} variants in the QC file")
-print(f"{len(variants):,} variants with -log10 p above {threshold:.4f}")
+n_positions = len({(v["chrom"], v["pos"]) for v in variants})
+print(f"{n_qc:,} rows in the QC file")
+print(f"{len(variants):,} rows with -log10 p above {threshold:.4f}, at {n_positions:,} different positions")
 
 # The threshold itself: 0.05 divided by the number of tests, as in the paper.
 p_from_paper = 0.05 / config["checks"]["paper_variants_tested"]
@@ -93,11 +109,12 @@ print(f"{len(loci)} loci after grouping within {window:,} DNA letters of each le
 
 n_members = sum(len(locus["members"]) for locus in loci)
 add_check(
-    "Every significant variant belongs to exactly one locus",
+    "Every significant row belongs to exactly one locus",
     n_members,
     len(variants),
-    "number of significant variants",
+    "number of significant rows",
     n_members == len(variants),
+    safeguard=True,      # follows from the grouping rule, which the tests cover
 )
 leads = [locus["lead"] for locus in loci]
 n_close_pairs = sum(
@@ -111,6 +128,7 @@ add_check(
     "0 pairs",
     "the grouping rule",
     n_close_pairs == 0,
+    safeguard=True,      # follows from the grouping rule, which the tests cover
 )
 
 # ---------------------------------------------------------------------------
@@ -221,13 +239,35 @@ n_st10_located = len(st10_positions)
 print(f"  {n_st10_located} of them located, {len(st10) - n_st10_located} not found in our QC file")
 
 # ---------------------------------------------------------------------------
-# 6. Put the table of loci together
+# 6. Is a lead variant the same test as a variant that deCODE excludes?
+# ---------------------------------------------------------------------------
+# Step 3 removed the rows whose Name is on deCODE's excluded list, as the
+# readme says. But one test can stand in the file under two names (see the
+# top of this file). If only one of the two names is on the list, the other
+# row stays. For each lead variant, look in the raw protein file for an
+# excluded row at the same position that is its mirror.
+excluded_twin = {}       # name of the lead variant -> its excluded twin
+for lead in leads:
+    candidates = con.execute("""
+        SELECT Name, rsids, Beta, SE, N
+        FROM raw
+        WHERE Chrom = ? AND Pos = ? AND Name <> ?
+          AND Name IN (SELECT Name FROM excluded)
+    """, [lead["chrom"], lead["pos"], lead["name"]]).fetchall()
+    for name, rsids, beta, se, n in candidates:
+        if is_same_test_mirrored(lead["Beta"], lead["SE"], lead["N"], beta, se, n):
+            excluded_twin[lead["name"]] = {"name": name, "rsid": (rsids or "").split(",")[0]}
+            print(f"lead variant {lead['name']} is the same test as {name} ({rsids}), which is excluded")
+
+# ---------------------------------------------------------------------------
+# 7. Put the table of loci together
 # ---------------------------------------------------------------------------
 locus_rows = []
 for number, locus in enumerate(loci, start=1):
     lead = locus["lead"]
     members = locus["members"]
     label = cis_or_trans(lead["chrom"], lead["pos"], gene_chrom, gene_start, window)
+    twin = excluded_twin.get(lead["name"], {"name": "", "rsid": ""})
     near = nearest[(lead["chrom"], lead["pos"])]
     st10_here = sorted(
         (name for name, (chrom, pos) in st10_positions.items()
@@ -255,20 +295,24 @@ for number, locus in enumerate(loci, start=1):
         "distance_to_gene_start": lead["pos"] - gene_start if lead["chrom"] == gene_chrom else "",
         "nearest_gene": near["nearest_gene"],
         "distance_to_nearest_gene": near["distance_to_nearest_gene"],
-        "n_significant_variants": len(members),
+        "n_significant_rows": len(members),
+        "n_significant_positions": len({v["pos"] for v in members}),
         "first_significant_position": min(v["pos"] for v in members),
         "last_significant_position": max(v["pos"] for v in members),
+        # Filled if the lead row is the mirror of a row on deCODE's excluded list.
+        "lead_same_test_as_excluded_variant": twin["name"],
+        "lead_same_test_as_excluded_rsid": twin["rsid"],
         "paper_ST10_variants_in_window": "; ".join(f"{name} ({st10[name]} proteins)"
                                                     for name in st10_here),
         "protein": f"{gene} ({seqid})",
     })
     print(f"locus {number:>2}: {lead['chrom']}:{lead['pos']:<10} {(lead['rsids'] or lead['name'])[:28]:28} "
-          f"-log10 p {lead['neglog10p']:7.2f}  {label:5}  {near['nearest_gene']:10} "
-          f"{len(members):>3} variants")
+          f"-log10 p {lead['neglog10p']:7.2f}  {label:23}  {near['nearest_gene']:10} "
+          f"{len(members):>3} rows")
 write_table(tables_dir / "loci.csv", locus_rows)
 print(f"Wrote {tables_dir / 'loci.csv'} ({len(locus_rows)} rows)")
 
-# Which significant variant belongs to which locus (used by later steps).
+# Which significant row belongs to which locus (used by later steps).
 member_rows = []
 for number, locus in enumerate(loci, start=1):
     for v in sorted(locus["members"], key=lambda v: (v["pos"], v["name"])):
@@ -288,7 +332,7 @@ write_table(tables_dir / "step5_locus_members.csv", member_rows)
 print(f"Wrote {tables_dir / 'step5_locus_members.csv'} ({len(member_rows)} rows)")
 
 # ---------------------------------------------------------------------------
-# 7. Checks and small tables
+# 8. Checks and small tables
 # ---------------------------------------------------------------------------
 cis_rows = [row for row in locus_rows if row["cis_or_trans"] == "cis"]
 add_check(
@@ -347,17 +391,49 @@ add_check(
     of_interest[0].get("above_significance_line") == "yes",
 )
 
-n_trans_other = sum(row["cis_or_trans"] == "trans" and row["on_gene_chromosome"] == "no"
-                    for row in locus_rows)
-n_trans_same = sum(row["cis_or_trans"] == "trans" and row["on_gene_chromosome"] == "yes"
-                   for row in locus_rows)
+# --- Reported, not judged.
+add_check(
+    "Significant rows, and the different positions they stand for",
+    f"{len(variants)} rows at {n_positions} positions",
+    "a position with several alleles has several rows, and two rows can state one test",
+    "the QC file itself",
+    None,
+)
+# For a locus whose lead row is the twin of an excluded variant: what would
+# lead the locus without that row?
+twin_texts = []
+for row, locus in zip(locus_rows, loci):
+    if not row["lead_same_test_as_excluded_variant"]:
+        continue
+    rest = [v for v in locus["members"] if v["pos"] != locus["lead"]["pos"]]
+    text = (f"locus {row['locus']}: {row['lead_variant']} (-log10 p {row['minus_log10_p']}) is the mirror of "
+            f"{row['lead_same_test_as_excluded_variant']} ({row['lead_same_test_as_excluded_rsid']})")
+    if rest:
+        best = max(rest, key=lambda v: v["neglog10p"])
+        text += (f"; strongest row of the locus at another position: "
+                 f"{best['rsids'] or best['name']}, -log10 p {best['neglog10p']}")
+    else:
+        text += "; the locus has no significant row at another position"
+    twin_texts.append(text)
+add_check(
+    "Lead variants that are the same test as a variant on deCODE's excluded list",
+    "; ".join(twin_texts) if twin_texts else "none",
+    "kept, because deCODE's annotation file (its list of variants that are not excluded) keeps the row",
+    "deCODE excluded-variants file, annotation file and protein file",
+    None,
+)
+
+n_trans_other = sum(row["cis_or_trans"] == "trans" for row in locus_rows)
+n_trans_same = sum(row["cis_or_trans"] == "trans (same chromosome)" for row in locus_rows)
 write_table(tables_dir / "step5_summary.csv", [{
-    "variants_in_qc_file": n_qc,
-    "significant_variants": len(variants),
+    "rows_in_qc_file": n_qc,
+    "significant_rows": len(variants),
+    "significant_positions": n_positions,
     "loci": len(locus_rows),
     "cis_loci": len(cis_rows),
     "trans_loci_on_other_chromosomes": n_trans_other,
     "trans_loci_on_the_gene_chromosome": n_trans_same,
+    "loci_led_by_the_twin_of_an_excluded_variant": len(twin_texts),
     "window": window,
     "significance_minus_log10_p": round(threshold, 4),
     "gene": gene,
@@ -373,6 +449,7 @@ for c in checks:
     print(f"{c['result']}  {c['check']}: ours {c['our_value']}, outside {c['outside_value']}")
 
 n_failed = sum(c["result"] == "FAIL" for c in checks)
+n_passed = sum(c["result"] == "PASS" for c in checks)
 if n_failed:
-    raise SystemExit(f"\nSTOP: {n_failed} of {len(checks)} checks failed.")
-print(f"\nAll {len(checks)} checks passed.")
+    raise SystemExit(f"\nSTOP: {n_failed} of {len(checks)} rows failed.")
+print(f"\nAll {n_passed} checks passed ({len(checks) - n_passed} more rows are safeguards or information).")

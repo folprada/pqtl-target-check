@@ -2,8 +2,8 @@
 
 import pytest
 
-from harmonise import (beta_for_allele, harmonise_to_allele, is_strand_ambiguous,
-                       switch_effect_allele, trim_shared_letters)
+from harmonise import (beta_for_allele, harmonise_to_allele, is_same_test_mirrored,
+                       is_strand_ambiguous, switch_effect_allele, trim_shared_letters)
 
 
 def test_switching_flips_sign_and_frequency():
@@ -99,3 +99,21 @@ def test_harmonise_when_the_file_counts_the_other_allele():
 
 def test_harmonise_refuses_an_allele_that_is_not_there():
     assert harmonise_to_allele(0.43, 0.984, "G", "A", wanted_allele="T") is None
+
+
+def test_mirrored_rows_are_one_test():
+    # The two rows of the protein file at chr1:53,805,966:
+    #   C:C  beta +0.9069  SE 0.049173  N 35367
+    #   A:C  beta -0.9069  SE 0.049173  N 35367
+    assert is_same_test_mirrored(0.9069, 0.049173, 35367, -0.9069, 0.049173, 35367)
+
+
+def test_rows_that_are_not_mirrors():
+    assert not is_same_test_mirrored(0.9069, 0.049173, 35367, 0.9069, 0.049173, 35367)    # same sign
+    assert not is_same_test_mirrored(0.9069, 0.049173, 35367, -0.9068, 0.049173, 35367)   # other beta
+    assert not is_same_test_mirrored(0.9069, 0.049173, 35367, -0.9069, 0.049174, 35367)   # other SE
+    assert not is_same_test_mirrored(0.9069, 0.049173, 35367, -0.9069, 0.049173, 35366)   # other N
+
+
+def test_two_rows_with_beta_zero_are_not_called_mirrors():
+    assert not is_same_test_mirrored(0.0, 0.05, 35000, 0.0, 0.05, 35000)

@@ -128,6 +128,10 @@ parts.append("\n".join([
     "write those tables when the pipeline runs. Only the explanations in words were typed.",
     "- PASS or FAIL is decided by the step script, with limits set in `config.yaml`. "
     "A FAIL stops the pipeline. INFO marks a value that is reported, not judged.",
+    "- SAFEGUARD marks a row in which the program tested its own bookkeeping, for example that "
+    "every significant row ended up in exactly one locus. As the code stands such a row cannot "
+    "fail, so it is not counted as a check. It would stop the pipeline if a later change broke "
+    "the bookkeeping.",
     f"- Every effect is per copy of the {allele} allele of {rsid}. Positions are {builds['pcsk9']} "
     f"in deCODE's files, {builds['ldl']} in the LDL file and {builds['cad']} in the "
     "heart-disease file.",
@@ -144,25 +148,27 @@ parts.append(markdown_table(
 
 # All checks the pipeline makes, counted per step.
 step_rows = []
-total = {"PASS": 0, "FAIL": 0, "INFO": 0}
+total = {"PASS": 0, "FAIL": 0, "INFO": 0, "SAFEGUARD": 0}
 for entry in document["check_tables"]:
     counts = count_results([row["result"] for row in check_tables[entry["table"]]])
     step_rows.append([entry["step"], entry["what"], link(entry["table"]),
-                      counts["PASS"] + counts["FAIL"], counts["PASS"], counts["FAIL"], counts["INFO"]])
+                      counts["PASS"] + counts["FAIL"], counts["PASS"], counts["FAIL"],
+                      counts["SAFEGUARD"], counts["INFO"]])
     for name in total:
         total[name] += counts[name]
 step_rows.append(["", "All steps", "", total["PASS"] + total["FAIL"], total["PASS"], total["FAIL"],
-                  total["INFO"]])
+                  total["SAFEGUARD"], total["INFO"]])
 parts.append("## Every check the pipeline makes")
 parts.append(
     f"The fourteen checks are a selection. While it runs, the pipeline makes "
     f"{total['PASS'] + total['FAIL']} checks in all: {total['PASS']} pass and {total['FAIL']} fail. "
-    f"{total['INFO']} more rows are information. Many of these checks compare the pipeline with "
-    "itself: a row count before and after an operation, or one number computed in two ways. "
-    "They guard against slips in the code. They are not outside evidence; that is the job of "
-    "the fourteen checks above.")
+    f"{total['SAFEGUARD']} more rows are safeguards and {total['INFO']} are information. "
+    "Many of the checks compare one stage of the pipeline with another: a row count before and "
+    "after an operation, or a value before and after conversion. They guard against slips in "
+    "the code. They are not outside evidence; that is the job of the fourteen checks above.")
 parts.append(markdown_table(
-    ["Step", "What the step does", "Check table", "Checks", "Pass", "Fail", "Information rows"],
+    ["Step", "What the step does", "Check table", "Checks", "Pass", "Fail", "Safeguards",
+     "Information rows"],
     step_rows))
 
 parts.append("## How to repeat this")
@@ -213,6 +219,16 @@ parts.append(markdown_table(
     [[entry["step"], row["check"], row["our_value"], row["outside_value"], row["source"]]
      for entry in document["check_tables"]
      for row in check_tables[entry["table"]] if row["result"] == "INFO"]))
+
+parts.append("## Safeguard rows")
+parts.append(
+    "Rows in which the program tested its own bookkeeping. They held, and as the code stands "
+    "they cannot fail, so they are listed here and not counted as checks.")
+parts.append(markdown_table(
+    ["Step", "What", "Our value", "Compared with"],
+    [[entry["step"], row["check"], row["our_value"], row["outside_value"]]
+     for entry in document["check_tables"]
+     for row in check_tables[entry["table"]] if row["result"] == "SAFEGUARD"]))
 
 parts.append("## The plan's three conversions, redone in code")
 parts.append(

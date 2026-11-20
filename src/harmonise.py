@@ -18,6 +18,20 @@ def switch_effect_allele(beta, freq):
     return -beta, 1 - freq
 
 
+def is_same_test_mirrored(beta_a, se_a, n_a, beta_b, se_b, n_b):
+    """Do two rows at one position state one test, counted for opposite alleles?
+
+    deCODE's files can hold the same test twice: once per copy of an allele
+    (for example A, compared with C) and once per copy of "everything that is
+    not A" (written C:C). The two rows then have the same standard error and
+    the same number of people, and betas that differ only in their sign.
+
+    A beta of exactly 0 is not accepted, because -0 equals 0: two unrelated
+    rows that both show 0 would otherwise look like mirrors.
+    """
+    return beta_a != 0 and beta_a == -beta_b and se_a == se_b and n_a == n_b
+
+
 def beta_for_allele(beta, effect_allele, other_allele, wanted_allele):
     """Return beta expressed per copy of `wanted_allele`.
 

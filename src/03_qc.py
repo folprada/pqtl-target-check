@@ -23,6 +23,7 @@ import csv
 
 import duckdb
 
+from checks import result_text
 from common import PROJECT_DIR, load_config
 from qc import QC_STEPS, count_rows, create_qc_views, write_with_recomputed_pvalue
 
@@ -53,13 +54,15 @@ def write_csv(path, rows):
 checks = []
 
 
-def add_check(check, our_value, outside_value, source, passed):
+def add_check(check, our_value, outside_value, source, passed, safeguard=False):
+    """passed: True -> PASS, False -> FAIL, None -> INFO (reported, not judged).
+    safeguard=True: a test of the program's own bookkeeping (src/checks.py)."""
     checks.append({
         "check": check,
         "our_value": our_value,
         "outside_value": outside_value,
         "source": source,
-        "result": "PASS" if passed else "FAIL",
+        "result": result_text(passed, safeguard),
     })
 
 
@@ -206,6 +209,27 @@ add_check(
     "the protein file itself",
     correlation > min_correlation,
 )
+# Correlation ignores scale: a wrong unit (natural logarithm, one-sided p)
+# would still correlate perfectly. The largest difference would show it.
+max_difference = config["checks"]["max_pvalue_difference"]
+add_check(
+    "Our -log10 p differs from the file's minus_log10_pval by no more than the limit in any row",
+    f"largest difference {largest_difference:.4f}",
+    f"at most {max_difference}",
+    "the protein file itself",
+    largest_difference <= max_difference,
+)
+# --- Reported, not judged: one row is one allele tested at one position.
+n_positions = one_value("SELECT count(*) FROM (SELECT DISTINCT Chrom, Pos FROM qc)")
+paper_million = config["checks"]["paper_variants_tested"] / 1_000_000
+add_check(
+    "Rows of the QC file, and the different positions they stand for",
+    f"{n_qc} rows at {n_positions} positions",
+    f"a position with several alleles has several rows; the paper's {paper_million:.1f} million "
+    "variants tested is close to the number of rows, not of positions",
+    "the QC file itself; Ferkingstad 2021",
+    None,
+)
 write_csv(tables_dir / "step3_pvalue_comparison.csv", [{
     "rows": n_qc,
     "correlation": round(correlation, 6),
@@ -240,6 +264,7 @@ for c in checks:
     print(f"{c['result']}  {c['check']}: ours {c['our_value']}, outside {c['outside_value']}")
 
 n_failed = sum(c["result"] == "FAIL" for c in checks)
+n_passed = sum(c["result"] == "PASS" for c in checks)
 if n_failed:
-    raise SystemExit(f"\nSTOP: {n_failed} of {len(checks)} checks failed.")
-print(f"\nAll {len(checks)} checks passed.")
+    raise SystemExit(f"\nSTOP: {n_failed} of {len(checks)} rows failed.")
+print(f"\nAll {n_passed} checks passed ({len(checks) - n_passed} more rows are safeguards or information).")

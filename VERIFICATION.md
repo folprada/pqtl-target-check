@@ -8,6 +8,7 @@ How to read it:
 
 - Every value is copied by code from a check table in `results/tables`. The step scripts write those tables when the pipeline runs. Only the explanations in words were typed.
 - PASS or FAIL is decided by the step script, with limits set in `config.yaml`. A FAIL stops the pipeline. INFO marks a value that is reported, not judged.
+- SAFEGUARD marks a row in which the program tested its own bookkeeping, for example that every significant row ended up in exactly one locus. As the code stands such a row cannot fail, so it is not counted as a check. It would stop the pipeline if a later change broke the bookkeeping.
 - Every effect is per copy of the T allele of rs11591147. Positions are GRCh38 in deCODE's files, GRCh37 in the LDL file and GRCh37 in the heart-disease file.
 - the plan in a row means the project plan. It is not part of this repository.
 
@@ -19,7 +20,7 @@ How to read it:
 |-|-|-|-|-|-|
 | 1 | Rows in the protein file | About 27 million | 27133666 | The paper: 27.2 million variants tested | PASS |
 | 2 | Position of rs11591147 | Chromosome 1, 55,039,974 | 1:55039974 (and 1 more, see below) | UK Biobank record (GRCh38) | PASS |
-| 3 | Our -log10 p against the file's | Correlation above 0.99 | correlation 1.000000 | The file itself | PASS |
+| 3 | Our -log10 p against the file's | Correlation above 0.99 | correlation 1.000000 (and 1 more, see below) | The file itself | PASS |
 | 4 | Lambda | About 0.98 to 1.10 | 0.9865 | Rule of thumb | PASS |
 | 5 | Significance threshold | 1.8 x 10^-9 = 0.05 / 27.2 million | 1.8e-09 | The paper | PASS |
 | 6 | A cis locus at PCSK9, with rs11591147 strongly associated | Yes | 1 cis locus/loci, lead rs11591147 (and 1 more, see below) | Independent study on the same file | PASS |
@@ -30,24 +31,24 @@ How to read it:
 | 11 | T allele on coronary disease | Lower, odds ratio near 0.8 | odds ratio 0.778 per allele (beta -0.25133779) | The plan's conversion of the UCL result | PASS |
 | 12 | Odds ratio per 1 mmol/L lower LDL | Near 0.4 to 0.6 | 0.51 (95% CI 0.46 to 0.58) (and 1 more, see below) | Ference 2016: 0.44. UCL (Schmidt 2019): 0.53 | PASS |
 | 13 | F-statistics | Far above 10 | 529 and 6389 | Rule of thumb | PASS |
-| 14 | Tests on GitHub's Linux machine | Green badge | Not run on GitHub yet. On the Linux machine of this analysis: 71 passed. | GitHub Actions | NOT DONE |
+| 14 | Tests on GitHub's Linux machine | Green badge | Not run on GitHub yet. On the Linux machine of this analysis: 77 passed. | GitHub Actions | NOT DONE |
 
 ## Every check the pipeline makes
 
-The fourteen checks are a selection. While it runs, the pipeline makes 72 checks in all: 72 pass and 0 fail. 14 more rows are information. Many of these checks compare the pipeline with itself: a row count before and after an operation, or one number computed in two ways. They guard against slips in the code. They are not outside evidence; that is the job of the fourteen checks above.
+The fourteen checks are a selection. While it runs, the pipeline makes 67 checks in all: 67 pass and 0 fail. 6 more rows are safeguards and 19 are information. Many of the checks compare one stage of the pipeline with another: a row count before and after an operation, or a value before and after conversion. They guard against slips in the code. They are not outside evidence; that is the job of the fourteen checks above.
 
-| Step | What the step does | Check table | Checks | Pass | Fail | Information rows |
-|-|-|-|-|-|-|-|
-| 1 | Look at the raw files, position of the variant | [step1_checks.csv](results/tables/step1_checks.csv) | 8 | 8 | 0 | 0 |
-| 2 | Convert the five tables to Parquet | [step2_checks.csv](results/tables/step2_checks.csv) | 14 | 14 | 0 | 0 |
-| 3 | Quality control of the protein file | [step3_checks.csv](results/tables/step3_checks.csv) | 9 | 9 | 0 | 0 |
-| 4 | Lambda, QQ plot, Manhattan plot | [step4_checks.csv](results/tables/step4_checks.csv) | 4 | 4 | 0 | 0 |
-| 5 | Loci, cis or trans | [step5_checks.csv](results/tables/step5_checks.csv) | 5 | 5 | 0 | 0 |
-| 6 | Comparison with the paper and two other measuring methods | [verification_pqtl.csv](results/tables/verification_pqtl.csv) | 12 | 12 | 0 | 6 |
-| 7 | The cis region | [step7_checks.csv](results/tables/step7_checks.csv) | 5 | 5 | 0 | 1 |
-| 8 | The same variant in the LDL and heart-disease files | [step8_checks.csv](results/tables/step8_checks.csv) | 9 | 9 | 0 | 4 |
-| 9 | Mendelian randomization | [step9_checks.csv](results/tables/step9_checks.csv) | 6 | 6 | 0 | 3 |
-|  | All steps |  | 72 | 72 | 0 | 14 |
+| Step | What the step does | Check table | Checks | Pass | Fail | Safeguards | Information rows |
+|-|-|-|-|-|-|-|-|
+| 1 | Look at the raw files, position of the variant | [step1_checks.csv](results/tables/step1_checks.csv) | 8 | 8 | 0 | 0 | 0 |
+| 2 | Convert the five tables to Parquet | [step2_checks.csv](results/tables/step2_checks.csv) | 14 | 14 | 0 | 0 | 0 |
+| 3 | Quality control of the protein file | [step3_checks.csv](results/tables/step3_checks.csv) | 10 | 10 | 0 | 0 | 1 |
+| 4 | Lambda, QQ plot, Manhattan plot | [step4_checks.csv](results/tables/step4_checks.csv) | 1 | 1 | 0 | 3 | 0 |
+| 5 | Loci, cis or trans | [step5_checks.csv](results/tables/step5_checks.csv) | 3 | 3 | 0 | 2 | 2 |
+| 6 | Comparison with the paper and two other measuring methods | [verification_pqtl.csv](results/tables/verification_pqtl.csv) | 12 | 12 | 0 | 0 | 7 |
+| 7 | The cis region | [step7_checks.csv](results/tables/step7_checks.csv) | 5 | 5 | 0 | 0 | 1 |
+| 8 | The same variant in the LDL and heart-disease files | [step8_checks.csv](results/tables/step8_checks.csv) | 8 | 8 | 0 | 1 | 5 |
+| 9 | Mendelian randomization | [step9_checks.csv](results/tables/step9_checks.csv) | 6 | 6 | 0 | 0 | 3 |
+|  | All steps |  | 67 | 67 | 0 | 6 | 19 |
 
 ## How to repeat this
 
@@ -109,14 +110,9 @@ The plan names a UK Biobank record as the reference. The check asks Ensembl inst
 | Check | Our value | Outside value | Source | Result |
 |-|-|-|-|-|
 | Our -log10 p (from Beta and SE) correlates with the file's minus_log10_pval | correlation 1.000000 | above 0.99 | the protein file itself | PASS |
+| Our -log10 p differs from the file's minus_log10_pval by no more than the limit in any row | largest difference 0.0079 | at most 0.05 | the protein file itself | PASS |
 
-Correlation alone would not notice a wrong unit, for example a natural logarithm in place of log10, because correlation ignores scale. The largest difference between our value and the file's does notice it. Step 3 computes that difference too; it is reported in the table below, not judged.
-
-From [step3_pvalue_comparison.csv](results/tables/step3_pvalue_comparison.csv):
-
-| rows | correlation | largest_absolute_difference | rows_within_0.01 | genome_build |
-|-|-|-|-|-|
-| 27133666 | 1.0 | 0.0079 | 27133666 | GRCh38 |
+The plan asks for the correlation only. Correlation ignores scale, so on its own it would not notice a wrong unit, for example a natural logarithm in place of log10. The second row was added after the review: it judges the largest difference between our value and the file's. Its limit was set when that difference was already known (config.yaml, checks, max_pvalue_difference).
 
 ### 4. Lambda
 
@@ -277,7 +273,7 @@ The LDL file gives effects in SD of LDL. To speak of mmol/L, 1 SD needs a size i
 - Checked against: GitHub Actions
 - Result: **NOT DONE**
 
-Not run on GitHub yet. On the Linux machine of this analysis: 71 passed.
+Not run on GitHub yet. On the Linux machine of this analysis: 77 passed.
 
 There is no GitHub repository yet, so this check is open. This script ran the tests itself before it wrote this file.
 
@@ -287,20 +283,38 @@ Values that the step scripts report without judging them. They are listed here b
 
 | Step | What | Our value | Outside value | Source |
 |-|-|-|-|-|
+| 3 | Rows of the QC file, and the different positions they stand for | 27133666 rows at 23733445 positions | a position with several alleles has several rows; the paper's 27.2 million variants tested is close to the number of rows, not of positions | the QC file itself; Ferkingstad 2021 |
+| 5 | Significant rows, and the different positions they stand for | 743 rows at 688 positions | a position with several alleles has several rows, and two rows can state one test | the QC file itself |
+| 5 | Lead variants that are the same test as a variant on deCODE's excluded list | locus 2: chr1:53805966:C:C (-log10 p 75.22738) is the mirror of chr1:53805966:A:C (rs995135773); strongest row of the locus at another position: rs779177629, -log10 p 9.04891 | kept, because deCODE's annotation file (its list of variants that are not excluded) keeps the row | deCODE excluded-variants file, annotation file and protein file |
+| 6 | Rows equal to the paper after rounding our value to the paper's 2 decimals | beta: 14 of 15, not rs58255540 (-0.1442 / -0.15). -log10 p: 6 of 15 equal, 5 differ by one unit of the last digit, 4 by more: rs58255540 (6.77963 / 6.94); chr1:55056870 (22.20859 / 22.03); rs150641967 (12.31408 / 12.26); rs4665972 (8.98422 / 9.05) | written as ours / paper's; all are inside the tolerances of the checks above | Ferkingstad 2021, Supplementary Table 2 |
 | 6 | Our -log10 p is closer to the paper's unadjusted than to its adjusted value | 15 of 15 rows |  | Ferkingstad 2021, Supplementary Table 2 |
 | 6 | cis/trans label by our 1 Mb rule equals the paper's label | 14 of 15 rows |  | Ferkingstad 2021, Supplementary Table 2 |
 | 6 | Start of the PCSK9 gene | chr1:55039445 (gencodeV50) | chr1:55039475 | Ferkingstad 2021, Supplementary Table 2, column TSS (prot.) |
-| 6 | Number of signals | 15 loci by distance: 1 cis, 14 others | 15 associations: 8 cis in one region, 7 trans | Ferkingstad 2021, Supplementary Table 2 |
+| 6 | Number of signals | 15 loci by distance: 1 cis, 6 on the gene's chromosome beyond the window, 8 on other chromosomes | 15 associations: 8 cis in one region, 7 trans | Ferkingstad 2021, Supplementary Table 2 |
 | 6 | Our loci whose lead variant is also a lead variant in the paper | 8 of 15; the others are listed with a likely explanation in step6_our_loci_vs_paper.csv |  | Ferkingstad 2021, Supplementary Table 2 |
 | 6 | Pott 2022 lead variants that do not pass our significance line | rs11206510 (PCSK9): -log10 p 6.23935, same direction yes; rs673548 (APOB): -log10 p 6.92372, same direction yes; rs71180459 (19q13.41): -log10 p 0.31061, same direction no |  | Pott 2022, Table 1 |
 | 7 | Correlation with the lead variant could be looked up | 2 of 13 other signals; rs472495: r2 0.050514 in FIN (separate signals); rs547260049: r2 0.120558 in FIN (unclear) |  | Ensembl, 1000 Genomes Project phase 3 (no Icelanders: an approximation) |
 | 8 | Was any effect flipped to count the wanted allele? | pcsk9: file counts T, flipped no; ldl: file counts T, flipped no; cad: file counts t, flipped no |  | the files themselves |
 | 8 | People behind each estimate for this variant | pcsk9 35,363; ldl 1,224,401; cad 993,122; CAD cases 137,383 | LDL file, all Europeans: 1,320,016 | the files; Graham 2021, Table 1 |
-| 8 | Which CAD meta-analysis the row for this variant comes from | Exome | deCODE is one of the studies in it (CAD readme), so the protein data and the CAD data share people | CAD readme (READMEEU.txt) |
+| 8 | Which CAD meta-analysis the row for this variant comes from | Exome (11 studies; among them: deCODE, UK Biobank) | deCODE measured the protein, so the protein data and the CAD data share people | CAD readme (READMEEU.txt) |
+| 8 | People shared between the LDL data and the CAD data | UK Biobank is one of the studies of the CAD meta-analysis 'Exome' | UK Biobank is part of the LDL data: the LDL study tested its scores on "UK Biobank individuals not present in datasets used to generate the summary statistics". deCODE probably is too: the Methods name "deCode association software" among the programs its cohorts used, and deCODE staff are among the authors. | CAD readme (READMEEU.txt); Graham 2021, Methods (PubMed Central PMC8730582) |
 | 8 | Rows in the LDL file | 47,006,483 | 47 million variants in the European analysis | Graham 2021, Table 1 |
-| 9 | Genetics against the drug trials, per 1 mmol/L lower LDL | 0.51 | 0.90 (PCSK9 inhibitor trials, pooled); 0.89 (FOURIER 2017: evolocumab) | Schmidt 2019; FOURIER 2017 |
+| 9 | Genetics against the drug trials, per 1 mmol/L lower LDL | 0.51 | 0.90 (PCSK9 inhibitor trials, pooled, odds ratio); 0.89 (FOURIER 2017: evolocumab, hazard ratio) | Schmidt 2019; FOURIER 2017 |
 | 9 | FOURIER per 1 mmol/L if the LDL reduction is read from the medians of its abstract | 0.90 (reduction 62 mg/dL) | 0.89 with the plan's 56 mg/dL, which could not be confirmed | FOURIER 2017, abstract |
 | 9 | Size of 1 SD of LDL implied by this variant | 0.78 mmol/L (= -0.34 mmol/L / -0.4337 SD) | 0.87 mmol/L assumed for the main result | Schmidt 2019 against the LDL file; Richardson 2020 |
+
+## Safeguard rows
+
+Rows in which the program tested its own bookkeeping. They held, and as the code stands they cannot fail, so they are listed here and not counted as checks.
+
+| Step | What | Our value | Compared with |
+|-|-|-|-|
+| 4 | Lambda computed in Python equals lambda computed by SQL, all four groups | all 0.9865 / 0.9865; common 1.0108 / 1.0108; low 0.9766 / 0.9766; rare 0.976 / 0.976 | equal to 4 decimals |
+| 4 | The three frequency classes together hold every variant | 27133666 | 27133666 |
+| 4 | Every variant above the significance line is drawn in the Manhattan plot | 743 | 743 |
+| 5 | Every significant row belongs to exactly one locus | 743 | 743 |
+| 5 | No two lead variants lie within the window of each other | 0 pairs | 0 pairs |
+| 8 | The variant is found in all three files, at Ensembl's position for each build | pcsk9 1:55039974 (GRCh38, rsID and position); ldl 1:55505647 (GRCh37, rsID and position); cad 1:55505647 (GRCh37, position (file has no rsID column)) | GRCh37 1:55505647; GRCh38 1:55039974 |
 
 ## The plan's three conversions, redone in code
 
@@ -313,7 +327,7 @@ The plan converts three published numbers to the units of this analysis. `src/09
 
 ## Tests
 
-Result of the test run made by this script: **71 passed**. A test feeds a function an input whose answer was worked out by hand or taken from a published value. The plan asks for at least the tests below; the script checked that each one exists.
+Result of the test run made by this script: **77 passed**. A test feeds a function an input whose answer was worked out by hand or taken from a published value. The plan asks for at least the tests below; the script checked that each one exists.
 
 | Test the plan asks for | File | Test |
 |-|-|-|
@@ -332,7 +346,6 @@ The code, config.yaml and the result tables were reviewed a second time from scr
 
 - The Methods of the deCODE paper (Ferkingstad et al. 2021) have not been read yet: the publisher's page asks for a login. Until they are read, these points are not confirmed from the paper's own text: how it defines cis and forms its regions, whether its test statistics were adjusted, and what "adj." and "unadj." mean in Supplementary Table 2.
 - The LDL reduction in the FOURIER trial that the conversion per mmol/L uses. The trial's abstract does not print it. The information row "FOURIER per 1 mmol/L if the LDL reduction is read from the medians of its abstract" shows what changes with the abstract's own numbers.
-- The unit of the effect size in the LDL file. The file's readme does not state it. It is read as SD of LDL, from "INV" (inverse normal transformation) in the file name.
-- The size of 1 SD of LDL in mmol/L among the people of the LDL file. The main result uses the SD of LDL in UK Biobank (Richardson et al. 2020); the other sizes are shown beside it.
+- The size of 1 SD of LDL in mmol/L among the people of the LDL file. The LDL study adjusted LDL for age, sex and ancestry and then inverse-normalised it (its Methods), so its effects are in SD of adjusted LDL, and no table gives that SD in mmol/L. The main result uses the SD of LDL in UK Biobank (Richardson et al. 2020); the other sizes are shown beside it.
 - Why the protein file lacks some variants that deCODE's own lists contain. Where they lie is in results/tables/step2_missing_regions.csv.
 - How strongly the signals near PCSK9 are correlated with each other in Icelanders. Step 7 could only ask a public panel without Icelanders, and it returned a value for few pairs (information row of step 7).

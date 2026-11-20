@@ -77,7 +77,9 @@ def test_cis_or_trans():
     # Gene starts at chr1:5,000,000, window 1,000,000.
     assert cis_or_trans("chr1", 5_000_500, "chr1", 5_000_000, 1_000_000) == "cis"
     assert cis_or_trans("chr1", 4_000_000, "chr1", 5_000_000, 1_000_000) == "cis"     # exactly 1 Mb
-    assert cis_or_trans("chr1", 6_000_001, "chr1", 5_000_000, 1_000_000) == "trans"   # 1 letter too far
+    # 1 letter too far: trans by the rule, but on the gene's chromosome
+    assert cis_or_trans("chr1", 6_000_001, "chr1", 5_000_000, 1_000_000) == "trans (same chromosome)"
+    assert cis_or_trans("chr1", 1_000_000, "chr1", 5_000_000, 1_000_000) == "trans (same chromosome)"
     assert cis_or_trans("chr2", 5_000_000, "chr1", 5_000_000, 1_000_000) == "trans"   # other chromosome
 
 

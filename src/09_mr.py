@@ -15,7 +15,7 @@ size of 1 SD of LDL in mmol/L (config.yaml, mr).
 
 Reads results/tables/harmonised_effects.csv (step 8). Writes
   results/tables/mr_results.csv         our estimates
-  results/tables/step9_comparison.csv   ours next to published studies and the drug trial
+  results/tables/step9_comparison.csv   ours next to published studies and the drug trials
   results/tables/step9_sentence.md      the sentence of the plan, filled in
   results/tables/step9_checks.csv
   results/figures/fig4_forest.png
@@ -185,46 +185,49 @@ print(f"FOURIER per 1 mmol/L: {fourier_mmol[0]:.2f} ({fourier_mmol[1]:.2f} to {f
       f"with the medians of the abstract: {fourier_mmol_medians[0]:.2f}")
 print(f"Schmidt per allele: {schmidt_per_allele:.2f}")
 
+# "measure" says what kind of ratio a row holds. The drug trial reports a
+# hazard ratio (the same idea as an odds ratio, measured over the time of the
+# trial); every other row is an odds ratio.
 comparison = [
     {"label": f"This analysis: {rsid} ({alias}) alone", "kind": "ours",
      "detail": f"coronary artery disease; 1 SD of LDL = {sd_main} mmol/L",
-     "odds_ratio": main["odds_ratio"], "ci_low": main["odds_ratio_ci_low"],
+     "measure": "odds ratio", "ratio": main["odds_ratio"], "ci_low": main["odds_ratio_ci_low"],
      "ci_high": main["odds_ratio_ci_high"], "source": "mr_results.csv", "conversion": ""},
 ]
 for row in sensitivity:
     comparison.append({
         "label": "same, " + row["estimate"].split("(")[1].rstrip(")"), "kind": "ours, sensitivity",
         "detail": "coronary artery disease",
-        "odds_ratio": row["odds_ratio"], "ci_low": row["odds_ratio_ci_low"],
+        "measure": "odds ratio", "ratio": row["odds_ratio"], "ci_low": row["odds_ratio_ci_low"],
         "ci_high": row["odds_ratio_ci_high"], "source": "mr_results.csv", "conversion": ""})
 comparison += [
     {"label": f"Lotta 2016: {rsid} alone", "kind": "genetics",
      "detail": "coronary artery disease; as quoted by Schmidt 2019",
-     "odds_ratio": schmidt["quoted_lotta_rs11591147_mi_odds_ratio"],
+     "measure": "odds ratio", "ratio": schmidt["quoted_lotta_rs11591147_mi_odds_ratio"],
      "ci_low": schmidt["quoted_lotta_rs11591147_mi_odds_ratio_ci"][0],
      "ci_high": schmidt["quoted_lotta_rs11591147_mi_odds_ratio_ci"][1],
      "source": schmidt["source"], "conversion": ""},
     {"label": "Schmidt 2019: 4 PCSK9 variants", "kind": "genetics",
      "detail": "heart attack",
-     "odds_ratio": schmidt["mi_odds_ratio_per_mmol_lower_ldl"],
+     "measure": "odds ratio", "ratio": schmidt["mi_odds_ratio_per_mmol_lower_ldl"],
      "ci_low": schmidt["mi_odds_ratio_per_mmol_lower_ldl_ci"][0],
      "ci_high": schmidt["mi_odds_ratio_per_mmol_lower_ldl_ci"][1],
      "source": schmidt["source"], "conversion": ""},
     {"label": "Ference 2016: 7 PCSK9 variants", "kind": "genetics",
      "detail": "cardiovascular events",
-     "odds_ratio": round(ference_mmol[0], 4), "ci_low": round(ference_mmol[1], 4),
+     "measure": "odds ratio", "ratio": round(ference_mmol[0], 4), "ci_low": round(ference_mmol[1], 4),
      "ci_high": round(ference_mmol[2], 4), "source": ference["source"],
      "conversion": f"{ference['odds_ratio_per_10_mg_dl_lower_ldl']} per 10 mg/dL, "
                    f"to the power {mg_per_mmol / 10:.3f}"},
     {"label": "PCSK9 inhibitor trials, pooled", "kind": "drug trials",
      "detail": "heart attack; Schmidt 2019",
-     "odds_ratio": schmidt["trials_mi_odds_ratio_per_mmol_lower_ldl"],
+     "measure": "odds ratio", "ratio": schmidt["trials_mi_odds_ratio_per_mmol_lower_ldl"],
      "ci_low": schmidt["trials_mi_odds_ratio_per_mmol_lower_ldl_ci"][0],
      "ci_high": schmidt["trials_mi_odds_ratio_per_mmol_lower_ldl_ci"][1],
      "source": schmidt["source"], "conversion": ""},
     {"label": "FOURIER 2017: evolocumab", "kind": "drug trials",
      "detail": f"main end point, hazard ratio, {fourier['follow_up_years']} years",
-     "odds_ratio": round(fourier_mmol[0], 4), "ci_low": round(fourier_mmol[1], 4),
+     "measure": "hazard ratio", "ratio": round(fourier_mmol[0], 4), "ci_low": round(fourier_mmol[1], 4),
      "ci_high": round(fourier_mmol[2], 4), "source": fourier["source"],
      "conversion": f"{fourier['hazard_ratio_primary_end_point']} for "
                    f"{fourier['ldl_reduction_mg_dl_guide']} mg/dL = {fourier_mmol_reduction:.2f} mmol/L, "
@@ -248,7 +251,7 @@ add_check(
     "Odds ratio of coronary artery disease per 1 mmol/L lower LDL, through PCSK9",
     f"{main['odds_ratio']:.2f} (95% CI {main['odds_ratio_ci_low']:.2f} to {main['odds_ratio_ci_high']:.2f})",
     f"near {or_min} to {or_max}; published: "
-    + ", ".join(f"{row['odds_ratio']:.2f} ({row['label'].split(':')[0]})" for row in genetic),
+    + ", ".join(f"{row['ratio']:.2f} ({row['label'].split(':')[0]})" for row in genetic),
     "the plan; Lotta 2016, Schmidt 2019, Ference 2016",
     or_min <= main["odds_ratio"] <= or_max,
 )
@@ -291,7 +294,7 @@ trial = [row for row in comparison if row["kind"] == "drug trials"]
 add_check(
     "Genetics against the drug trials, per 1 mmol/L lower LDL",
     f"{main['odds_ratio']:.2f}",
-    "; ".join(f"{row['odds_ratio']:.2f} ({row['label']})" for row in trial),
+    "; ".join(f"{row['ratio']:.2f} ({row['label']}, {row['measure']})" for row in trial),
     "Schmidt 2019; FOURIER 2017", None)
 add_check(
     "FOURIER per 1 mmol/L if the LDL reduction is read from the medians of its abstract",
@@ -309,7 +312,7 @@ add_check(
 # 5. The sentence of the plan, filled in from the tables
 # ---------------------------------------------------------------------------
 odds_ratio_per_allele = math.exp(beta["cad"])
-genetic_values = sorted(row["odds_ratio"] for row in genetic)
+genetic_values = sorted(row["ratio"] for row in genetic)
 sentence = (
     f"In deCODE's data, the {allele} allele of {rsid} lowers {gene} in blood by "
     f"{abs(beta['pcsk9']):.2f} SD. The same allele lowers LDL cholesterol by "
@@ -317,8 +320,8 @@ sentence = (
     f"{(1 - odds_ratio_per_allele) * 100:.0f}%. Scaled to 1 mmol/L lower LDL, that is an odds "
     f"ratio of {main['odds_ratio']:.2f} (95% CI {main['odds_ratio_ci_low']:.2f} to "
     f"{main['odds_ratio_ci_high']:.2f}). Published genetic studies give "
-    f"{genetic_values[0]:.2f} to {genetic_values[-1]:.2f}, and the FOURIER drug trial gives "
-    f"{fourier_mmol[0]:.2f} after {fourier['follow_up_years']} years."
+    f"{genetic_values[0]:.2f} to {genetic_values[-1]:.2f}, and the FOURIER drug trial gives a "
+    f"hazard ratio of {fourier_mmol[0]:.2f} after {fourier['follow_up_years']} years."
 )
 (tables_dir / "step9_sentence.md").write_text(
     "<!-- Made by src/09_mr.py from results/tables/mr_results.csv and step9_comparison.csv. "
@@ -356,9 +359,9 @@ for heading, kinds in GROUPS:
         style = STYLE[row["kind"]]
         ax.plot([row["ci_low"], row["ci_high"]], [y, y], color=style["color"], linewidth=2,
                 solid_capstyle="round", zorder=2)
-        ax.plot([row["odds_ratio"]], [y], marker=style["marker"], markersize=style["size"],
+        ax.plot([row["ratio"]], [y], marker=style["marker"], markersize=style["size"],
                 color=style["color"], markeredgecolor="white", markeredgewidth=1.2, zorder=3)
-        ax.text(x_text, y, f"{row['odds_ratio']:.2f}  ({row['ci_low']:.2f} to {row['ci_high']:.2f})",
+        ax.text(x_text, y, f"{row['ratio']:.2f}  ({row['ci_low']:.2f} to {row['ci_high']:.2f})",
                 fontsize=8.5, color=TEXT_SECONDARY, va="center", ha="left")
         ticks.append(y)
         tick_labels.append(f"{row['label']}\n{row['detail']}")
@@ -378,7 +381,7 @@ ax.tick_params(axis="y", length=0)
 ax.spines["left"].set_visible(False)
 ax.xaxis.grid(True, color="#e1e0d9", linewidth=0.8)
 ax.set_axisbelow(True)
-ax.set_xlabel("Odds ratio per 1 mmol/L lower LDL cholesterol (log scale)")
+ax.set_xlabel("Odds ratio (FOURIER: hazard ratio) per 1 mmol/L lower LDL cholesterol, log scale")
 ax.set_title(f"Lower LDL through {gene}: genetic estimate against published studies and the drug trials",
              loc="left", fontsize=11, fontweight="bold", pad=24, x=-0.55)
 ax.text(-0.55, 1.025,

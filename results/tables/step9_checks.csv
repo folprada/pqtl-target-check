@@ -5,6 +5,6 @@ The same with the other sizes of 1 SD of LDL,0.56 (1 SD = 1.0 mmol/L); 0.48 (1 S
 "Lower PCSK9 goes with lower LDL and with lower risk, in all three ratios",1. -0.486; 2. -0.282; 3. -0.580,all negative,the direction the drug trial showed,PASS
 "The plan's three conversions, redone in code",Ference 0.44 (0.31 to 0.64); FOURIER 0.89; Schmidt per allele 0.81,Ference 0.44 (0.31 to 0.64); FOURIER 0.89; Schmidt per allele 0.81,"the plan, section on conversions",PASS
 Our conversion of Ference equals the one Schmidt 2019 prints,0.44 (0.31 to 0.64),0.44 (0.31 to 0.64),"Schmidt 2019, Discussion",PASS
-"Genetics against the drug trials, per 1 mmol/L lower LDL",0.51,"0.90 (PCSK9 inhibitor trials, pooled); 0.89 (FOURIER 2017: evolocumab)",Schmidt 2019; FOURIER 2017,INFO
+"Genetics against the drug trials, per 1 mmol/L lower LDL",0.51,"0.90 (PCSK9 inhibitor trials, pooled, odds ratio); 0.89 (FOURIER 2017: evolocumab, hazard ratio)",Schmidt 2019; FOURIER 2017,INFO
 FOURIER per 1 mmol/L if the LDL reduction is read from the medians of its abstract,0.90 (reduction 62 mg/dL),"0.89 with the plan's 56 mg/dL, which could not be confirmed","FOURIER 2017, abstract",INFO
 Size of 1 SD of LDL implied by this variant,0.78 mmol/L (= -0.34 mmol/L / -0.4337 SD),0.87 mmol/L assumed for the main result,Schmidt 2019 against the LDL file; Richardson 2020,INFO

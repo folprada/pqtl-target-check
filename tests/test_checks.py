@@ -2,16 +2,32 @@
 
 import pytest
 
-from checks import count_results, markdown_cell, markdown_table, overall_result
+from checks import count_results, markdown_cell, markdown_table, overall_result, result_text
+
+
+def test_result_text_of_a_judged_row():
+    assert result_text(True) == "PASS"
+    assert result_text(False) == "FAIL"
+
+
+def test_result_text_of_a_reported_row():
+    assert result_text(None) == "INFO"
+
+
+def test_result_text_of_a_safeguard():
+    # A safeguard that holds is not a PASS. One that breaks is a FAIL.
+    assert result_text(True, safeguard=True) == "SAFEGUARD"
+    assert result_text(False, safeguard=True) == "FAIL"
 
 
 def test_count_results():
-    # Two passes, one failure, one information row.
-    assert count_results(["PASS", "INFO", "FAIL", "PASS"]) == {"PASS": 2, "FAIL": 1, "INFO": 1}
+    # Two passes, one failure, one information row, one safeguard.
+    assert count_results(["PASS", "INFO", "FAIL", "PASS", "SAFEGUARD"]) == {
+        "PASS": 2, "FAIL": 1, "INFO": 1, "SAFEGUARD": 1}
 
 
 def test_count_of_nothing():
-    assert count_results([]) == {"PASS": 0, "FAIL": 0, "INFO": 0}
+    assert count_results([]) == {"PASS": 0, "FAIL": 0, "INFO": 0, "SAFEGUARD": 0}
 
 
 def test_count_refuses_an_unknown_result():
@@ -32,6 +48,7 @@ def test_overall_one_failure_is_enough():
 def test_overall_without_a_judged_row_is_not_done():
     assert overall_result([]) == "NOT DONE"
     assert overall_result(["INFO"]) == "NOT DONE"
+    assert overall_result(["SAFEGUARD", "INFO"]) == "NOT DONE"
 
 
 def test_markdown_cell_escapes_the_column_sign():

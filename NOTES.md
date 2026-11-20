@@ -494,8 +494,8 @@ would deCODE do? What was checked, and what came out:
     of this kind. Whether deCODE meant to exclude the twin too is not known;
     the paper lists no signal there. Without that row, locus 2 would be led
     by rs779177629 (-log10 p 9.05, the review's number). The MR result is
-    not affected. Status: open, proposed fix is to keep the row (deCODE's own
-    list keeps it) and flag it in `loci.csv`.
+    not affected. Done on 20 Nov (item 92): the row is kept, because deCODE's
+    own list keeps it, and `loci.csv` flags it.
 81. **Finding 2: "27,133,666 variants" and "743 significant variants" are
     rows, and some rows repeat another row.** At places where deCODE records
     more than two alleles, the row for the reference allele can be the mirror
@@ -508,8 +508,8 @@ would deCODE do? What was checked, and what came out:
     paper's "27.2 million" counts these rows too (it equals the number of
     rows of the annotation file), so our row count check stands. Lambda
     barely moves without them (0.9853 against 0.9865, the review's number).
-    Status: open, proposed fix is to say "rows" and to report the number of
-    different positions next to the number of rows.
+    Done on 20 Nov (item 92): steps 3, 5 and 7 report rows and different
+    positions side by side.
 82. **Finding 3: `loci.csv` labels six chromosome 1 loci "trans" without a
     warning.** This is items 42 and 55 again; the review could not see
     them. The warning is in `step6_our_loci_vs_paper.csv` and in these notes
@@ -517,15 +517,15 @@ would deCODE do? What was checked, and what came out:
     on chromosome 19 lie on both sides of the LDLR gene (item 43 said "next
     to LDLR"), and for locus 2 the numbers fit a copy of the R46L signal
     (expected beta about -0.89 if its rare allele always travels with R46L,
-    observed -0.907). Status: open, proposed fix is a third label for loci on
-    the gene's chromosome but beyond 1 Mb.
+    observed -0.907). Done on 20 Nov (item 92): such loci are now labelled
+    "trans (same chromosome)".
 83. **Finding 4: the check "our -log10 p against the file's" could not
     notice a wrong unit.** It judges the correlation only (as the plan words
     it), and correlation ignores scale: a natural logarithm in place of log10
     would still give 1.0. The values are right: the largest difference over
     all rows is 0.0079 (`step3_pvalue_comparison.csv`), but no check judged
-    it. Status: VERIFICATION.md now shows that table under check 3; proposed
-    fix is a second, judged row in step 3.
+    it. Done on 20 Nov (item 92): step 3 has a second, judged row on the
+    largest difference.
 84. **Finding 5: six of the 72 checks cannot fail.** Step 4: lambda in
     Python against lambda in SQL (same z, same constant); the three frequency
     classes hold every variant (the classification has an "else"); every
@@ -534,9 +534,8 @@ would deCODE do? What was checked, and what came out:
     window (both follow from the grouping rule, which the tests cover). Step
     8: the variant is found in all three files (the script stops earlier if
     not). They are safeguards against a later change of the code, not
-    evidence. Status: VERIFICATION.md says in words that many checks compare
-    the pipeline with itself; proposed fix is to mark such rows as their own
-    kind, so that they are not counted as checks.
+    evidence. Done on 20 Nov (item 92): these six rows now carry the result
+    SAFEGUARD and are not counted as checks.
 85. **Finding 6: the tolerances of step 6 allow more than rounding.** Four
     of the paper's 15 rows differ from our file by clearly more than the last
     printed digit: rs58255540 (beta -0.1442 against -0.15; -log10 p 6.78
@@ -547,9 +546,8 @@ would deCODE do? What was checked, and what came out:
     not set blind. No number of ours is wrong, but "agrees with the paper"
     needs this qualification. Why the four differ is not known (possibly the
     paper's table was made from a slightly different run than the public
-    file). Status: VERIFICATION.md says the tolerances allow more than
-    rounding; proposed fix is an information row, made by code, that counts
-    the rows equal after rounding and names the others.
+    file). Done on 20 Nov (item 92): step 6 has an information row, made by
+    code, that counts the rows equal after rounding and names the others.
 86. **Finding 7: labels in the comparison of step 9.** The FOURIER value is
     a hazard ratio but sits in a column called `odds_ratio` and on an axis
     called "Odds ratio" (the row's own text says hazard ratio). Also noted by
@@ -558,18 +556,20 @@ would deCODE do? What was checked, and what came out:
     while the three assumed sizes span 0.48 to 0.56; with 0.87 the variant's
     LDL effect would be -0.377 mmol/L, outside the published -0.36 to -0.32,
     which is why the size implied by the variant (0.78) is shown too.
-    Status: open, proposed fix is to rename the column and the axis.
+    Done on 20 Nov (item 92): the column is now `ratio`, with a column
+    `measure` beside it, and the axis and the sentence name the hazard ratio.
 87. **Finding 8: two details of the step 7 sentence.** "529 DNA letters
     after its start" uses the earliest start of any transcript in GENCODE
     V50 (55,039,445). The paper's own table gives a start of 55,039,475
     (distance 499), already an information row of step 6. And the sentence
     prints `ImpMAF` as "frequency of the allele", which is right only because
-    T is the rarer allele. Status: open, proposed fix is to name the start
-    used and to print `effectAlleleFreq`.
+    T is the rarer allele. Done on 20 Nov (item 92): the sentence names the
+    gene catalogue and prints `effectAlleleFreq`.
 88. **Finding 9: the information row of step 8 about shared people names
     deCODE only.** UK Biobank is in both the LDL and the CAD data (item 75).
     The review estimated that this barely moves the standard error.
-    Status: open, proposed fix is to add it to the row.
+    Done on 20 Nov (item 92): step 8 has an information row on it, with the
+    source (item 94).
 89. **What the review did not check** (its own list): the UK Biobank row
     in `config.yaml` at its source; FOURIER's 56 mg/dL; Lotta's 0.60 at its
     own source (seen only as quoted by Schmidt 2019); the GLGC sample size;
@@ -589,3 +589,77 @@ would deCODE do? What was checked, and what came out:
     kept out of the repository. VERIFICATION.md says "the project plan" and
     notes that it is not part of the repository. the author decides whether the
     guide becomes public, or whether these mentions are reworded.
+
+## Fixes after the review (20 Nov 2026)
+
+92. **All nine findings of the review were acted on.**
+    None changed the main result or any number of step 8 or step 9.
+    - New result kind SAFEGUARD (`src/checks.py`): a row in which the program
+      tests its own bookkeeping. Six rows of steps 4, 5 and 8 carry it. They
+      still stop the run if they break, but they are no longer counted as
+      checks. The pipeline now makes 67 checks (was 72: six became
+      safeguards, one was added), plus 6 safeguards and 19 information rows.
+    - Step 3: a second judged row, "our -log10 p differs from the file's by
+      no more than the limit in any row" (largest difference 0.0079, limit
+      0.05). The limit was not set blind; `config.yaml` says how it was
+      chosen: well below 0.30, the shift a one-sided p-value would cause, and
+      above the 0.02 that rounding in the file can cause.
+    - Step 5: `loci.csv` has the columns `n_significant_rows`,
+      `n_significant_positions`, `lead_same_test_as_excluded_variant` and
+      `lead_same_test_as_excluded_rsid`, and the label
+      "trans (same chromosome)" for the six chromosome 1 loci beyond 1 Mb.
+      The test for "same test, mirrored" is `is_same_test_mirrored` in
+      `src/harmonise.py`, with tests on the two real rows.
+    - Step 6: an information row counts the paper's rows that are equal to
+      ours after rounding: beta 14 of 15; -log10 p 6 of 15 equal, 5 differ by
+      one unit of the last digit, 4 by more.
+    - Step 7: the sentence names the gene catalogue and the allele whose
+      frequency it prints; the look-up of correlations uses the rsID of the
+      twin for locus 2.
+    - Step 8: two information rows on shared people; the first is read from
+      the CAD readme by code.
+    - Step 9: `step9_comparison.csv` has `ratio` and `measure` in place of
+      `odds_ratio`; figure 4 and the sentence name the hazard ratio.
+93. **"Variant" in our tables means a row of deCODE's file**: one allele
+    tested at one position, which is also how deCODE's readme uses the word
+    ("unique variant name"). The QC file has 27,133,666 rows at 23,733,445
+    different positions; the 743 significant rows stand at 688 positions; in
+    the cis region 311 rows stand at 295 positions. The paper's "27.2 million
+    variants tested" is close to the number of rows, not of positions.
+94. **The unit of the LDL effect is now confirmed** (it was open since item
+    15). The Methods of Graham 2021 are readable in the open copy at PubMed
+    Central (PMC8730582), fetched through the NCBI web service, which
+    scripts can reach: "Residuals were generated separately in males and
+    females adjusting for age, age2, principal components of ancestry [...].
+    Inverse normalization was then done on the residual values." People on
+    cholesterol-lowering medication had their LDL divided by 0.7 first. So
+    the effect size is in SD of adjusted LDL. Two consequences: the SD of
+    raw LDL in UK Biobank (0.87 mmol/L) is only a stand-in for the size of
+    that SD, which stays an assumption (item 70); and the same Methods show
+    that UK Biobank is part of the LDL data, and probably deCODE too ("deCode
+    association software" is named among the programs the cohorts used).
+    Both are now in an information row of step 8.
+95. **Lotta 2016 could be read at its own source, and it holds a second
+    published effect of this allele on LDL.** Open copy: PubMed Central
+    PMC5386134. Its Table 2, row rs11591147 (chr1:55505647, GRCh37, T against
+    G, frequency 0.02): LDL -0.497 mmol/L per allele (95% CI -0.532 to
+    -0.462), odds ratio of coronary artery disease per allele 0.774 (0.692
+    to 0.866). Dividing gives 0.60 (0.48 to 0.75) per 1 mmol/L, exactly what
+    Schmidt 2019 quotes, so that comparison number is now confirmed at
+    source. Two things follow that are NOT yet in the pipeline:
+    - Per allele, Lotta's 0.774 is almost our 0.778. That is an outside
+      number for the guide's check 11 ("odds ratio near 0.8"), which so far
+      judges the direction only.
+    - The two published effects on LDL differ: -0.34 mmol/L (Schmidt) and
+      -0.497 mmol/L (Lotta). Set against our -0.434 SD they imply 1 SD =
+      0.78 or 1.15 mmol/L. Step 9 shows only the first. With both, the
+      assumed 0.87 lies between them, and the review's remark that 0.87
+      gives an effect outside Schmidt's interval loses its edge.
+    Proposed as a small addition to steps 8 and 9.
+96. **The deCODE paper and the FOURIER paper have no open copy at PubMed
+    Central** (asked NCBI by their PubMed numbers). Their full texts were not read.
+97. **The twin of locus 2's lead variant has an rsID, so its correlation
+    with R46L could be asked.** Ensembl returned no value in any 1000
+    Genomes population for rs995135773, as for most rare variants here
+    (`step7_ld_with_lead.csv`). The table no longer says "cannot be asked"
+    for this row.

@@ -64,14 +64,22 @@ def gene_start_position(start, end, strand):
 
 
 def cis_or_trans(chrom, pos, gene_chrom, gene_start, window):
-    """Label a variant "cis" or "trans" for a protein.
+    """Label a variant for a protein by where it lies relative to the gene.
 
-    cis:   on the gene's chromosome and within `window` of the gene's start.
-    trans: anywhere else.
+    "cis"                      on the gene's chromosome, within `window` of
+                               the gene's start.
+    "trans (same chromosome)"  on the gene's chromosome, further away. By the
+                               distance rule this is trans. It gets a label of
+                               its own because a signal a few Mb from the gene
+                               can be a far copy of the cis signal, carried on
+                               the same long stretch of DNA.
+    "trans"                    on another chromosome.
     """
-    if chrom == gene_chrom and abs(pos - gene_start) <= window:
+    if chrom != gene_chrom:
+        return "trans"
+    if abs(pos - gene_start) <= window:
         return "cis"
-    return "trans"
+    return "trans (same chromosome)"
 
 
 def nearest_genes(pos, genes, gene_type="protein_coding"):
