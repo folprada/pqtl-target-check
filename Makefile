@@ -4,15 +4,16 @@
 #        make step1               (run one step)
 #        make test                (run the tests)
 #        make verification        (write VERIFICATION.md from the check tables)
+#        make report              (write README.md and the report from the result tables)
 #
 # PYTHON can be replaced on the command line, for example:
 #        make step1 PYTHON=~/miniforge3/envs/pqtl/bin/python
 
 PYTHON ?= python
 
-.PHONY: all test step1 step2 step3 step4 step5 step6 step7 step8 step9 verification
+.PHONY: all test step1 step2 step3 step4 step5 step6 step7 step8 step9 verification report
 
-all: step1 step2 step3 step4 step5 step6 step7 step8 step9 verification
+all: step1 step2 step3 step4 step5 step6 step7 step8 step9 verification report
 
 test:
 	$(PYTHON) -m pytest -q
@@ -62,3 +63,10 @@ step9:
 # tables of steps 1 to 9. Also runs the tests.
 verification:
 	$(PYTHON) src/make_verification.py
+
+# README.md, report/report.md and report/target_card.md, filled in from the
+# result tables. Then pandoc turns the report into one web page,
+# report/report.html, which a browser can print to PDF (two pages, A4).
+report:
+	$(PYTHON) src/make_report.py
+	cd report && pandoc report.md --standalone --embed-resources --css report.css --output report.html

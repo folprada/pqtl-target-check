@@ -7,7 +7,9 @@ It does four things:
   2. finds, for each of the fourteen checks, the rows that config.yaml names
      (verification_document), and stops if a named row does not exist,
   3. runs the tests and notes how many passed,
-  4. writes VERIFICATION.md in the project folder.
+  4. writes VERIFICATION.md in the project folder, and two small tables with
+     the same results for the report (verification_summary.csv, one row per
+     check of the plan, and verification_counts.csv).
 
 Run from the project folder, after steps 1 to 9:  python src/make_verification.py
 """
@@ -28,6 +30,14 @@ output_path = PROJECT_DIR / "VERIFICATION.md"
 def read_csv(path):
     with open(path, encoding="utf-8") as f:
         return list(csv.DictReader(f))
+
+
+def write_csv(path, rows):
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+        writer.writeheader()
+        writer.writerows(rows)
+    print(f"Wrote {path} ({len(rows)} rows)")
 
 
 def link(table):
@@ -85,13 +95,13 @@ fourteen = []
 for entry in document["fourteen_checks"]:
     rows = [dict(find_row(table, text), table=table) for table, text in entry["rows"]]
     result = overall_result([row["result"] for row in rows])
+    # The value shown in the short table: that of the first row named.
     if rows:
         value = rows[0]["our_value"]
-        if len(rows) > 1:
-            value += f" (and {len(rows) - 1} more, see below)"
     else:
         value = entry["value_without_rows"].format(tests=tests_summary)
-    fourteen.append({"entry": entry, "rows": rows, "result": result, "value": value})
+    fourteen.append({"entry": entry, "rows": rows, "result": result, "value": value,
+                     "further_rows": max(len(rows) - 1, 0)})
 
 n_pass = sum(item["result"] == "PASS" for item in fourteen)
 failed = [str(item["entry"]["number"]) for item in fourteen if item["result"] == "FAIL"]
@@ -102,6 +112,33 @@ if failed:
 if not_done:
     headline += f" {len(not_done)} not done yet: number {', '.join(not_done)}."
 print(headline)
+
+# All rows of all check tables, counted by result.
+total = {"PASS": 0, "FAIL": 0, "INFO": 0, "SAFEGUARD": 0}
+for entry in document["check_tables"]:
+    counts = count_results([row["result"] for row in check_tables[entry["table"]]])
+    for name in total:
+        total[name] += counts[name]
+
+# The same results as small tables, for src/make_report.py.
+write_csv(tables_dir / "verification_summary.csv", [
+    {"number": item["entry"]["number"], "check": item["entry"]["check"],
+     "expected": item["entry"]["expected"], "our_value": item["value"],
+     "further_rows": item["further_rows"],
+     "checked_against": item["entry"]["checked_against"], "result": item["result"]}
+    for item in fourteen])
+write_csv(tables_dir / "verification_counts.csv", [{
+    "plan_checks": len(fourteen),
+    "plan_checks_passed": n_pass,
+    "plan_checks_failed": len(failed),
+    "plan_checks_not_done": len(not_done),
+    "pipeline_checks": total["PASS"] + total["FAIL"],
+    "pipeline_checks_passed": total["PASS"],
+    "pipeline_checks_failed": total["FAIL"],
+    "safeguard_rows": total["SAFEGUARD"],
+    "information_rows": total["INFO"],
+    "tests": tests_summary,
+}])
 
 # ---------------------------------------------------------------------------
 # 4. Write the document
@@ -143,19 +180,17 @@ parts.append("## Result")
 parts.append(f"**{headline}**")
 parts.append(markdown_table(
     ["#", "Check", "Expected", "Our value", "Checked against", "Result"],
-    [[item["entry"]["number"], item["entry"]["check"], item["entry"]["expected"], item["value"],
+    [[item["entry"]["number"], item["entry"]["check"], item["entry"]["expected"],
+      item["value"] + (f" (and {item['further_rows']} more, see below)" if item["further_rows"] else ""),
       item["entry"]["checked_against"], item["result"]] for item in fourteen]))
 
 # All checks the pipeline makes, counted per step.
 step_rows = []
-total = {"PASS": 0, "FAIL": 0, "INFO": 0, "SAFEGUARD": 0}
 for entry in document["check_tables"]:
     counts = count_results([row["result"] for row in check_tables[entry["table"]]])
     step_rows.append([entry["step"], entry["what"], link(entry["table"]),
                       counts["PASS"] + counts["FAIL"], counts["PASS"], counts["FAIL"],
                       counts["SAFEGUARD"], counts["INFO"]])
-    for name in total:
-        total[name] += counts[name]
 step_rows.append(["", "All steps", "", total["PASS"] + total["FAIL"], total["PASS"], total["FAIL"],
                   total["SAFEGUARD"], total["INFO"]])
 parts.append("## Every check the pipeline makes")

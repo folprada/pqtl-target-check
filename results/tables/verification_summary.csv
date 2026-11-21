@@ -1,0 +1,15 @@
+number,check,expected,our_value,further_rows,checked_against,result
+1,Rows in the protein file,About 27 million,27133666,0,The paper: 27.2 million variants tested,PASS
+2,Position of rs11591147,"Chromosome 1, 55,039,974",1:55039974,1,UK Biobank record (GRCh38),PASS
+3,Our -log10 p against the file's,Correlation above 0.99,correlation 1.000000,1,The file itself,PASS
+4,Lambda,About 0.98 to 1.10,0.9865,0,Rule of thumb,PASS
+5,Significance threshold,1.8 x 10^-9 = 0.05 / 27.2 million,1.8e-09,0,The paper,PASS
+6,"A cis locus at PCSK9, with rs11591147 strongly associated",Yes,"1 cis locus/loci, lead rs11591147",1,Independent study on the same file,PASS
+7,"Lead variants, beta and p for SeqId 5231_79",Same as published,rs11591147 (chr1:55039974),9,The paper's Supplementary Tables,PASS
+8,Direction of the T allele on PCSK9,Negative,"-0.8924 SD (SomaScan aptamer, deCODE)",0,UK Biobank: -1.15 SD. Lab tests: -0.29,PASS
+9,Frequency of T in all three files,1 to 2%,pcsk9 0.01208; ldl 0.0163; cad 0.0154,0,UK Biobank: 1.8%,PASS
+10,T allele on LDL,"Lower, about -0.34 mmol/L (about -0.4 SD)",-0.433696 per allele (SD of LDL per copy of the effect allele),0,UCL study (Schmidt 2019),PASS
+11,T allele on coronary disease,"Lower, odds ratio near 0.8",odds ratio 0.778 per allele (beta -0.25133779),1,The plan's conversion of the UCL result,PASS
+12,Odds ratio per 1 mmol/L lower LDL,Near 0.4 to 0.6,0.51 (95% CI 0.46 to 0.58),1,Ference 2016: 0.44. UCL (Schmidt 2019): 0.53,PASS
+13,F-statistics,Far above 10,529 and 6389,0,Rule of thumb,PASS
+14,Tests on GitHub's Linux machine,Green badge,Not run on GitHub yet. On the Linux machine of this analysis: 86 passed.,0,GitHub Actions,NOT DONE

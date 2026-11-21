@@ -6,6 +6,7 @@ Frequency of the T allele in all three files,pcsk9 0.01208; ldl 0.0163; cad 0.01
 The T allele lowers PCSK9,-0.8924 SD per allele,negative,step 6 (three measuring methods),PASS
 The T allele lowers LDL cholesterol,-0.433696 per allele (SD of LDL per copy of the effect allele),negative; published -0.34 mmol/L per allele (95% CI -0.36 to -0.32),Schmidt 2019 (the UCL study of the plan),PASS
 The T allele lowers the risk of coronary artery disease,odds ratio 0.778 per allele (beta -0.25133779),below 1; rough guide 0.81 = 0.53 to the power 0.34,"Schmidt 2019, converted as in the plan",PASS
+Odds ratio of coronary artery disease per T allele lies inside the 95% interval of a published one,0.778,0.774 (95% CI 0.692 to 0.866),"Lotta 2016, Table 2 (CARDIoGRAMplusC4D data, which also contribute to our CAD file)",PASS
 CAD file: the odds ratio column equals exp(beta),exp(beta) = 0.77776,odds_ratio = 0.7777596,the CAD file itself,PASS
 -log10 p recomputed from beta and SE agrees with each file's own value within 1%,pcsk9 116.3968; ldl 1389.2854; cad 27.878,pcsk9 116.3996; ldl 1389.2854; cad 27.8781,the three files themselves,PASS
 Was any effect flipped to count the wanted allele?,"pcsk9: file counts T, flipped no; ldl: file counts T, flipped no; cad: file counts t, flipped no",,the files themselves,INFO

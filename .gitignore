@@ -7,3 +7,6 @@ data/*
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# Built from report/report.md by `make report`; print it to get report/report.pdf.
+report/report.html

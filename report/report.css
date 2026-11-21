@@ -1,0 +1,33 @@
+/* Page style of report/report.html. Made to print on two A4 pages. */
+@page { size: A4; margin: 11mm 12mm; }
+body {
+  font-family: "Segoe UI", "DejaVu Sans", Arial, sans-serif;
+  font-size: 8.4pt;
+  line-height: 1.28;
+  color: #1f1f1d;
+  max-width: 186mm;
+  margin: 0 auto;
+  padding: 0 4mm;
+}
+header { margin-bottom: 1mm; }
+h1.title { font-size: 14pt; margin: 0 0 1mm 0; }
+p.author, p.date { display: inline; margin: 0 3mm 0 0; color: #52514e; }
+h2 { font-size: 10pt; margin: 2.2mm 0 0.8mm 0; border-bottom: 0.3mm solid #c3c2b7; break-after: avoid; }
+p { margin: 0.8mm 0 1.2mm 0; }
+ol, ul { margin: 0.8mm 0; padding-left: 5mm; }
+li { margin: 0.2mm 0; }
+img { vertical-align: top; }
+table { border-collapse: collapse; width: 100%; margin: 0.8mm 0 1.4mm 0; font-size: 7.5pt; }
+th, td { border-bottom: 0.2mm solid #e1e0d9; padding: 0.35mm 1.2mm; text-align: left; vertical-align: top; }
+th { border-bottom: 0.3mm solid #c3c2b7; color: #52514e; font-weight: 600; }
+code { font-family: "DejaVu Sans Mono", Consolas, monospace; font-size: 7.8pt; }
+/* Table 1 is the target card: its middle column gets most of the width. */
+table:nth-of-type(1) th:nth-child(1) { width: 27%; }
+table:nth-of-type(1) th:nth-child(2) { width: 49%; }
+/* Tables 2 and 3 (data sets, loci) have short cells: one line per row. */
+table:nth-of-type(2) td, table:nth-of-type(3) td { white-space: nowrap; }
+table:nth-of-type(3) { font-size: 7.2pt; }
+/* A figure that stands alone in its paragraph is centred. */
+p > img:only-child, body > img { display: block; margin: 0 auto; }
+/* keep a table or a figure on one page */
+table, img { break-inside: avoid; }

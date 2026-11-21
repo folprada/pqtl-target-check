@@ -28,14 +28,14 @@ How to read it:
 | 8 | Direction of the T allele on PCSK9 | Negative | -0.8924 SD (SomaScan aptamer, deCODE) | UK Biobank: -1.15 SD. Lab tests: -0.29 | PASS |
 | 9 | Frequency of T in all three files | 1 to 2% | pcsk9 0.01208; ldl 0.0163; cad 0.0154 | UK Biobank: 1.8% | PASS |
 | 10 | T allele on LDL | Lower, about -0.34 mmol/L (about -0.4 SD) | -0.433696 per allele (SD of LDL per copy of the effect allele) | UCL study (Schmidt 2019) | PASS |
-| 11 | T allele on coronary disease | Lower, odds ratio near 0.8 | odds ratio 0.778 per allele (beta -0.25133779) | The plan's conversion of the UCL result | PASS |
+| 11 | T allele on coronary disease | Lower, odds ratio near 0.8 | odds ratio 0.778 per allele (beta -0.25133779) (and 1 more, see below) | The plan's conversion of the UCL result | PASS |
 | 12 | Odds ratio per 1 mmol/L lower LDL | Near 0.4 to 0.6 | 0.51 (95% CI 0.46 to 0.58) (and 1 more, see below) | Ference 2016: 0.44. UCL (Schmidt 2019): 0.53 | PASS |
 | 13 | F-statistics | Far above 10 | 529 and 6389 | Rule of thumb | PASS |
-| 14 | Tests on GitHub's Linux machine | Green badge | Not run on GitHub yet. On the Linux machine of this analysis: 77 passed. | GitHub Actions | NOT DONE |
+| 14 | Tests on GitHub's Linux machine | Green badge | Not run on GitHub yet. On the Linux machine of this analysis: 86 passed. | GitHub Actions | NOT DONE |
 
 ## Every check the pipeline makes
 
-The fourteen checks are a selection. While it runs, the pipeline makes 67 checks in all: 67 pass and 0 fail. 6 more rows are safeguards and 19 are information. Many of the checks compare one stage of the pipeline with another: a row count before and after an operation, or a value before and after conversion. They guard against slips in the code. They are not outside evidence; that is the job of the fourteen checks above.
+The fourteen checks are a selection. While it runs, the pipeline makes 69 checks in all: 69 pass and 0 fail. 6 more rows are safeguards and 20 are information. Many of the checks compare one stage of the pipeline with another: a row count before and after an operation, or a value before and after conversion. They guard against slips in the code. They are not outside evidence; that is the job of the fourteen checks above.
 
 | Step | What the step does | Check table | Checks | Pass | Fail | Safeguards | Information rows |
 |-|-|-|-|-|-|-|-|
@@ -46,9 +46,9 @@ The fourteen checks are a selection. While it runs, the pipeline makes 67 checks
 | 5 | Loci, cis or trans | [step5_checks.csv](results/tables/step5_checks.csv) | 3 | 3 | 0 | 2 | 2 |
 | 6 | Comparison with the paper and two other measuring methods | [verification_pqtl.csv](results/tables/verification_pqtl.csv) | 12 | 12 | 0 | 0 | 7 |
 | 7 | The cis region | [step7_checks.csv](results/tables/step7_checks.csv) | 5 | 5 | 0 | 0 | 1 |
-| 8 | The same variant in the LDL and heart-disease files | [step8_checks.csv](results/tables/step8_checks.csv) | 8 | 8 | 0 | 1 | 5 |
-| 9 | Mendelian randomization | [step9_checks.csv](results/tables/step9_checks.csv) | 6 | 6 | 0 | 0 | 3 |
-|  | All steps |  | 67 | 67 | 0 | 6 | 19 |
+| 8 | The same variant in the LDL and heart-disease files | [step8_checks.csv](results/tables/step8_checks.csv) | 9 | 9 | 0 | 1 | 5 |
+| 9 | Mendelian randomization | [step9_checks.csv](results/tables/step9_checks.csv) | 7 | 7 | 0 | 0 | 4 |
+|  | All steps |  | 69 | 69 | 0 | 6 | 20 |
 
 ## How to repeat this
 
@@ -239,8 +239,9 @@ The check judges the direction only. The LDL file gives the effect in SD of LDL 
 | Check | Our value | Outside value | Source | Result |
 |-|-|-|-|-|
 | The T allele lowers the risk of coronary artery disease | odds ratio 0.778 per allele (beta -0.25133779) | below 1; rough guide 0.81 = 0.53 to the power 0.34 | Schmidt 2019, converted as in the plan | PASS |
+| Odds ratio of coronary artery disease per T allele lies inside the 95% interval of a published one | 0.778 | 0.774 (95% CI 0.692 to 0.866) | Lotta 2016, Table 2 (CARDIoGRAMplusC4D data, which also contribute to our CAD file) | PASS |
 
-The check judges the direction only. The plan's rough guide for the size is printed next to our value and not compared by a rule.
+The first row judges the direction; the plan's rough guide for the size is printed beside it. The second row judges the size against a published odds ratio per allele of the same variant. It was added when both numbers were known, and the published study's data also contribute to our CAD file, so it is a check for mistakes, not independent evidence.
 
 ### 12. Odds ratio per 1 mmol/L lower LDL
 
@@ -273,7 +274,7 @@ The LDL file gives effects in SD of LDL. To speak of mmol/L, 1 SD needs a size i
 - Checked against: GitHub Actions
 - Result: **NOT DONE**
 
-Not run on GitHub yet. On the Linux machine of this analysis: 77 passed.
+Not run on GitHub yet. On the Linux machine of this analysis: 86 passed.
 
 There is no GitHub repository yet, so this check is open. This script ran the tests itself before it wrote this file.
 
@@ -299,6 +300,7 @@ Values that the step scripts report without judging them. They are listed here b
 | 8 | Which CAD meta-analysis the row for this variant comes from | Exome (11 studies; among them: deCODE, UK Biobank) | deCODE measured the protein, so the protein data and the CAD data share people | CAD readme (READMEEU.txt) |
 | 8 | People shared between the LDL data and the CAD data | UK Biobank is one of the studies of the CAD meta-analysis 'Exome' | UK Biobank is part of the LDL data: the LDL study tested its scores on "UK Biobank individuals not present in datasets used to generate the summary statistics". deCODE probably is too: the Methods name "deCode association software" among the programs its cohorts used, and deCODE staff are among the authors. | CAD readme (READMEEU.txt); Graham 2021, Methods (PubMed Central PMC8730582) |
 | 8 | Rows in the LDL file | 47,006,483 | 47 million variants in the European analysis | Graham 2021, Table 1 |
+| 9 | Lotta's LDL effect is probably in SD of LDL, printed as mmol/L | -0.497 per allele in Lotta's table; ours -0.4337 SD per allele; our odds ratio if 1 SD = 1.0 mmol/L: 0.56 | Lotta took it from the lipid study of 2013, which analysed inverse normal transformed LDL (SD units) and states no conversion; so Lotta's 0.60 is best compared with our result for 1 SD = 1.0 mmol/L, and its LDL effect is not used to give 1 SD a size | Lotta 2016, Table 2 and Methods; Willer 2013, Methods |
 | 9 | Genetics against the drug trials, per 1 mmol/L lower LDL | 0.51 | 0.90 (PCSK9 inhibitor trials, pooled, odds ratio); 0.89 (FOURIER 2017: evolocumab, hazard ratio) | Schmidt 2019; FOURIER 2017 |
 | 9 | FOURIER per 1 mmol/L if the LDL reduction is read from the medians of its abstract | 0.90 (reduction 62 mg/dL) | 0.89 with the plan's 56 mg/dL, which could not be confirmed | FOURIER 2017, abstract |
 | 9 | Size of 1 SD of LDL implied by this variant | 0.78 mmol/L (= -0.34 mmol/L / -0.4337 SD) | 0.87 mmol/L assumed for the main result | Schmidt 2019 against the LDL file; Richardson 2020 |
@@ -324,10 +326,11 @@ The plan converts three published numbers to the units of this analysis. `src/09
 |-|-|-|-|-|
 | The plan's three conversions, redone in code | Ference 0.44 (0.31 to 0.64); FOURIER 0.89; Schmidt per allele 0.81 | Ference 0.44 (0.31 to 0.64); FOURIER 0.89; Schmidt per allele 0.81 | the plan, 'My conversions' | PASS |
 | Our conversion of Ference equals the one Schmidt 2019 prints | 0.44 (0.31 to 0.64) | 0.44 (0.31 to 0.64) | Schmidt 2019, Discussion | PASS |
+| Lotta's own table gives the value that Schmidt 2019 quotes from it | 0.60 (0.48 to 0.75), from 0.774 per allele and -0.497 per allele | 0.6 (0.48 to 0.75) | Lotta 2016, Table 2; Schmidt 2019 | PASS |
 
 ## Tests
 
-Result of the test run made by this script: **77 passed**. A test feeds a function an input whose answer was worked out by hand or taken from a published value. The plan asks for at least the tests below; the script checked that each one exists.
+Result of the test run made by this script: **86 passed**. A test feeds a function an input whose answer was worked out by hand or taken from a published value. The plan asks for at least the tests below; the script checked that each one exists.
 
 | Test the plan asks for | File | Test |
 |-|-|-|

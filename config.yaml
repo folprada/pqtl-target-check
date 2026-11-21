@@ -168,6 +168,34 @@ outside_values:
     trials_mi_odds_ratio_per_mmol_lower_ldl_ci: [0.86, 0.93]
     quoted_lotta_rs11591147_mi_odds_ratio_ci: [0.48, 0.75]
     quoted_ference_mi_odds_ratio_ci: [0.31, 0.64]
+  lotta_2016:
+    what: >
+      LDL-lowering variants in five genes, type 2 diabetes and coronary
+      artery disease; Lotta et al., JAMA 2016
+    source: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=5386134
+    source_note: >
+      Table 2, row PCSK9 rs11591147 (chr1:55505647 on GRCh37, effect allele T,
+      other allele G), read on 20 and 21 Nov 2026 in the open copy at PubMed
+      Central (PMC5386134). Both uses of these numbers were added when our own
+      results were already known.
+    rsid: rs11591147
+    effect_allele: T
+    other_allele: G
+    # Coronary artery disease per allele, from the CARDIoGRAMplusC4D
+    # consortium (60,801 cases and 123,504 controls).
+    cad_odds_ratio_per_allele: 0.774
+    cad_odds_ratio_per_allele_ci: [0.692, 0.866]
+    # LDL per allele. The table's heading says mmol/L. The numbers come from
+    # the Global Lipids Genetics Consortium of 2013, which analysed "inverse
+    # normal transformed trait values" (Willer et al. 2013, Methods, PubMed
+    # Central PMC3838666), that is SD units, and Lotta describes no
+    # conversion. So this is probably 1 SD of LDL read as 1 mmol/L. It is used
+    # only to redo Lotta's own division, never to give 1 SD a size.
+    ldl_per_allele_as_printed: -0.497
+    ldl_per_allele_as_printed_ci: [-0.532, -0.462]
+    # Type 2 diabetes per 1 mmol/L lower LDL, PCSK9 variant (for the target card).
+    t2dm_odds_ratio_per_mmol_lower_ldl: 1.19
+    t2dm_odds_ratio_per_mmol_lower_ldl_ci: [1.02, 1.38]
   ference_2016:
     what: >
       seven PCSK9 variants as a score, 112,772 people, 14,120 cardiovascular
@@ -228,6 +256,20 @@ outside_values:
       summary statistics". deCODE probably is too: the Methods name "deCode
       association software" among the programs its cohorts used, and deCODE
       staff are among the authors.
+
+# The documents written by src/make_report.py (README.md, report/report.md,
+# report/target_card.md). Words only; every result is read from results/tables.
+report:
+  author: Adam Folprecht
+  date: 21 November 2026
+  # Filled in when the repository is public. Empty: the documents say so.
+  repository_url: ""
+  # Empty until a licence is chosen. Then: its name, for example MIT.
+  licence: ""
+  # The line about AI help in the README. It is the author's own statement
+  # and must be true when the repository is shown to anyone.
+  ai_statement: >
+    Code written with AI coding assistants. I designed the analysis, reviewed and tested every step, and can explain each line.
 
 plots:
   # The seed makes the "random" choice of points the same on every run.
@@ -613,9 +655,14 @@ verification_document:
       checked_against: The plan's conversion of the UCL result
       rows:
         - [step8_checks.csv, "The T allele lowers the risk of coronary artery disease"]
+        - [step8_checks.csv, "Odds ratio of coronary artery disease per T allele lies inside the 95% interval of a published one"]
       note: >
-        The check judges the direction only. The plan's rough guide for the
-        size is printed next to our value and not compared by a rule.
+        The first row judges the direction; the plan's rough guide for the
+        size is printed beside it. The second row judges the size against a
+        published odds ratio per allele of the same variant. It was added
+        when both numbers were known, and the published study's data also
+        contribute to our CAD file, so it is a check for mistakes, not
+        independent evidence.
 
     - number: 12
       check: Odds ratio per 1 mmol/L lower LDL
@@ -651,6 +698,7 @@ verification_document:
   conversion_rows:
     - [step9_checks.csv, "The plan's three conversions, redone in code"]
     - [step9_checks.csv, "Our conversion of Ference equals the one Schmidt 2019 prints"]
+    - [step9_checks.csv, "Lotta's own table gives the value that Schmidt 2019 quotes from it"]
 
   # The five tests the plan asks for at least, and the test that does each.
   # The script stops if a named test does not exist.

@@ -165,6 +165,7 @@ def to_power(values, power):
 ference = outside["ference_2016"]
 fourier = outside["fourier_2017"]
 guide = outside["guide_conversions"]
+lotta = outside["lotta_2016"]
 
 # Ference: per 10 mg/dL. 1 mmol/L is 38.67 mg/dL, so 3.867 steps of 10 mg/dL.
 ference_mmol = to_power([ference["odds_ratio_per_10_mg_dl_lower_ldl"]]
@@ -180,7 +181,13 @@ fourier_mmol_medians = to_power([fourier["hazard_ratio_primary_end_point"]], 1 /
 # Schmidt per allele (the plan's rough guide for step 8).
 schmidt_per_allele = schmidt["mi_odds_ratio_per_mmol_lower_ldl"] ** abs(schmidt["ldl_mmol_per_allele"])
 
+# Lotta: odds ratio per allele, and an LDL effect per allele that the paper
+# prints as mmol/L. Dividing on the log scale gives "per 1 mmol/L lower LDL".
+lotta_mmol = to_power([lotta["cad_odds_ratio_per_allele"]] + lotta["cad_odds_ratio_per_allele_ci"],
+                      1 / abs(lotta["ldl_per_allele_as_printed"]))
+
 print(f"Ference per 1 mmol/L: {ference_mmol[0]:.2f} ({ference_mmol[1]:.2f} to {ference_mmol[2]:.2f})")
+print(f"Lotta per 1 mmol/L: {lotta_mmol[0]:.2f} ({lotta_mmol[1]:.2f} to {lotta_mmol[2]:.2f})")
 print(f"FOURIER per 1 mmol/L: {fourier_mmol[0]:.2f} ({fourier_mmol[1]:.2f} to {fourier_mmol[2]:.2f}); "
       f"with the medians of the abstract: {fourier_mmol_medians[0]:.2f}")
 print(f"Schmidt per allele: {schmidt_per_allele:.2f}")
@@ -202,7 +209,7 @@ for row in sensitivity:
         "ci_high": row["odds_ratio_ci_high"], "source": "mr_results.csv", "conversion": ""})
 comparison += [
     {"label": f"Lotta 2016: {rsid} alone", "kind": "genetics",
-     "detail": "coronary artery disease; as quoted by Schmidt 2019",
+     "detail": "coronary artery disease; quoted by Schmidt 2019, redone from Lotta's table",
      "measure": "odds ratio", "ratio": schmidt["quoted_lotta_rs11591147_mi_odds_ratio"],
      "ci_low": schmidt["quoted_lotta_rs11591147_mi_odds_ratio_ci"][0],
      "ci_high": schmidt["quoted_lotta_rs11591147_mi_odds_ratio_ci"][1],
@@ -289,7 +296,27 @@ add_check(
     [round(v, 2) for v in ference_mmol]
     == [schmidt["quoted_ference_mi_odds_ratio"]] + schmidt["quoted_ference_mi_odds_ratio_ci"],
 )
+add_check(
+    "Lotta's own table gives the value that Schmidt 2019 quotes from it",
+    f"{lotta_mmol[0]:.2f} ({lotta_mmol[1]:.2f} to {lotta_mmol[2]:.2f}), from "
+    f"{lotta['cad_odds_ratio_per_allele']} per allele and {lotta['ldl_per_allele_as_printed']} per allele",
+    f"{schmidt['quoted_lotta_rs11591147_mi_odds_ratio']} "
+    f"({schmidt['quoted_lotta_rs11591147_mi_odds_ratio_ci'][0]} to "
+    f"{schmidt['quoted_lotta_rs11591147_mi_odds_ratio_ci'][1]})",
+    "Lotta 2016, Table 2; Schmidt 2019",
+    [round(v, 2) for v in lotta_mmol]
+    == [schmidt["quoted_lotta_rs11591147_mi_odds_ratio"]] + schmidt["quoted_lotta_rs11591147_mi_odds_ratio_ci"],
+)
 # --- Reported, not judged.
+one_sd_is_one = [row for row in sensitivity if "1 SD = 1.0 mmol/L" in row["estimate"]]
+add_check(
+    "Lotta's LDL effect is probably in SD of LDL, printed as mmol/L",
+    f"{lotta['ldl_per_allele_as_printed']} per allele in Lotta's table; ours {beta['ldl']:.4f} SD per allele"
+    + (f"; our odds ratio if 1 SD = 1.0 mmol/L: {one_sd_is_one[0]['odds_ratio']:.2f}" if one_sd_is_one else ""),
+    "Lotta took it from the lipid study of 2013, which analysed inverse normal transformed LDL (SD units) "
+    f"and states no conversion; so Lotta's {lotta_mmol[0]:.2f} is best compared with our result for "
+    "1 SD = 1.0 mmol/L, and its LDL effect is not used to give 1 SD a size",
+    "Lotta 2016, Table 2 and Methods; Willer 2013, Methods", None)
 trial = [row for row in comparison if row["kind"] == "drug trials"]
 add_check(
     "Genetics against the drug trials, per 1 mmol/L lower LDL",

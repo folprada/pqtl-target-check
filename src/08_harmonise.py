@@ -236,6 +236,18 @@ add_check(
     "Schmidt 2019, converted as in the plan",
     by_key["cad"]["beta"] < 0,
 )
+# The size, against a published odds ratio per allele of the same variant.
+# Added on 21 Nov 2026, when both numbers were known (config.yaml, lotta_2016).
+lotta = outside["lotta_2016"]
+lotta_low, lotta_high = lotta["cad_odds_ratio_per_allele_ci"]
+add_check(
+    f"Odds ratio of coronary artery disease per {wanted} allele lies inside the 95% interval "
+    "of a published one",
+    f"{by_key['cad']['odds_ratio']:.3f}",
+    f"{lotta['cad_odds_ratio_per_allele']} (95% CI {lotta_low} to {lotta_high})",
+    "Lotta 2016, Table 2 (CARDIoGRAMplusC4D data, which also contribute to our CAD file)",
+    lotta_low <= by_key["cad"]["odds_ratio"] <= lotta_high,
+)
 add_check(
     "CAD file: the odds ratio column equals exp(beta)",
     f"exp(beta) = {by_key['cad']['odds_ratio']}",

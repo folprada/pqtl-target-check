@@ -655,7 +655,9 @@ would deCODE do? What was checked, and what came out:
       0.78 or 1.15 mmol/L. Step 9 shows only the first. With both, the
       assumed 0.87 lies between them, and the review's remark that 0.87
       gives an effect outside Schmidt's interval loses its edge.
-    Proposed as a small addition to steps 8 and 9.
+    Proposed as a small addition to steps 8 and 9. Done on 21 Nov for
+    the first point; the second point did not hold and was dropped (items 98
+    and 99).
 96. **The deCODE paper and the FOURIER paper have no open copy at PubMed
     Central** (asked NCBI by their PubMed numbers). Their full texts were not read.
 97. **The twin of locus 2's lead variant has an rsID, so its correlation
@@ -663,3 +665,58 @@ would deCODE do? What was checked, and what came out:
     Genomes population for rs995135773, as for most rare variants here
     (`step7_ld_with_lead.csv`). The table no longer says "cannot be asked"
     for this row.
+
+## Lotta's numbers, and the write-up (21 Nov 2026)
+
+98. **Lotta 2016's own numbers are now used in two places.** Both were added when our results were already known, and
+    `config.yaml` says so.
+    - Step 8, a judged row: our odds ratio of coronary artery disease per T
+      allele, 0.778, lies inside the 95% interval of Lotta's, 0.774 (0.692 to
+      0.866). This gives the guide's check 11 ("odds ratio near 0.8") a
+      judgement of size; before, only the direction was judged. It is a check
+      for mistakes, not independent evidence: Lotta's coronary disease data
+      (CARDIoGRAMplusC4D) also contribute to our CAD file.
+    - Step 9, a judged row: dividing Lotta's two numbers gives 0.60 (0.48 to
+      0.75) per 1 mmol/L, which is what Schmidt 2019 quotes. The comparison
+      row for Lotta in figure 4 is therefore confirmed at its source.
+99. **One part of the proposal did not hold, and was not done.** Item 95
+    proposed to use Lotta's LDL effect, -0.497 "mmol/L" per allele, as a
+    second way to give 1 SD of LDL a size. Before using it, its origin was
+    checked: Lotta took it from the Global Lipids Genetics Consortium of
+    2013, and that study analysed "inverse normal transformed trait values"
+    (Willer et al. 2013, Methods, open copy PubMed Central PMC3838666), that
+    is SD units. Lotta describes no conversion. So -0.497 is very probably
+    an effect in SD, printed under a heading that says mmol/L, and Lotta's
+    0.60 "per 1 mmol/L" is in fact per 1 SD with 1 SD read as 1 mmol/L. Its
+    fair partner among our results is therefore 0.56 (1 SD = 1.0 mmol/L),
+    not 0.51. Step 9 reports this in an information row. For the record:
+    had the number been used as a size of 1 SD (1.15 mmol/L), our odds ratio
+    would have been 0.603, a hair above the guide's band of 0.4 to 0.6.
+    Lesson: a unit in a table heading is a claim to check, like any other.
+    The two GLGC releases also differ for this variant: -0.497 SD in 2013
+    (77,417 people) against -0.434 SD in 2021 (1,224,401 people).
+100. **The write-up is made by code, like VERIFICATION.md.** The words are in
+    three templates (`report/templates/`); `src/make_report.py` fills their
+    gaps with values from `results/tables` and writes `README.md`,
+    `report/report.md` and `report/target_card.md`. A gap without a value
+    stops the run. `make report` then lets pandoc turn the report into one
+    web page (`report/report.html`, not kept in git). `make all` ends with
+    this step.
+101. **The order of the report differs from the plan in one point.** The
+    guide lists the forest plot and the target card last among the results.
+    They now stand on page 1, right under the summary, because the guide
+    also says a busy reader must get the result from the title, the first
+    sentences and one figure. With the guide's order the report also did not
+    fit on two pages at a readable figure size.
+102. **The PDF.** `report/report.pdf` was printed from `report/report.html`
+    with Chrome on the Windows side of this PC, run without a window
+    (`chrome.exe --headless --print-to-pdf`), and its two pages were looked
+    at as pictures. It is not rebuilt by `make all` (a PDF carries the time
+    of printing, so it would differ on every run). It must be printed again
+    after any change to the report: open `report/report.html` in a browser,
+    print, "Save as PDF", A4, no headers and footers.
+103. **Three lines of the write-up are the author's own statements** (`config.yaml`, section `report`): the address of the repository
+    (empty), the licence (empty; the README says none has been chosen), and
+    the sentence about AI help.
+104. **The deCODE paper's Methods were not read.** The paper has no open copy at
+    PubMed Central (item 96). Its full text was not read.

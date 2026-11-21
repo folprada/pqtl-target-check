@@ -2,7 +2,7 @@ label,kind,detail,measure,ratio,ci_low,ci_high,source,conversion,per
 This analysis: rs11591147 (R46L) alone,ours,coronary artery disease; 1 SD of LDL = 0.87 mmol/L,odds ratio,0.5137,0.4562,0.5785,mr_results.csv,,1 mmol/L lower LDL
 "same, 1 SD = 1.0 mmol/L","ours, sensitivity",coronary artery disease,odds ratio,0.5602,0.5052,0.6212,mr_results.csv,,1 mmol/L lower LDL
 "same, 1 SD = 0.78 mmol/L","ours, sensitivity",coronary artery disease,odds ratio,0.4775,0.4185,0.5448,mr_results.csv,,1 mmol/L lower LDL
-Lotta 2016: rs11591147 alone,genetics,coronary artery disease; as quoted by Schmidt 2019,odds ratio,0.6,0.48,0.75,https://doi.org/10.1186/s12872-019-1187-z,,1 mmol/L lower LDL
+Lotta 2016: rs11591147 alone,genetics,"coronary artery disease; quoted by Schmidt 2019, redone from Lotta's table",odds ratio,0.6,0.48,0.75,https://doi.org/10.1186/s12872-019-1187-z,,1 mmol/L lower LDL
 Schmidt 2019: 4 PCSK9 variants,genetics,heart attack,odds ratio,0.53,0.42,0.68,https://doi.org/10.1186/s12872-019-1187-z,,1 mmol/L lower LDL
 Ference 2016: 7 PCSK9 variants,genetics,cardiovascular events,odds ratio,0.4427,0.3121,0.6372,https://pubmed.ncbi.nlm.nih.gov/27959767/,"0.81 per 10 mg/dL, to the power 3.867",1 mmol/L lower LDL
 "PCSK9 inhibitor trials, pooled",drug trials,heart attack; Schmidt 2019,odds ratio,0.9,0.86,0.93,https://doi.org/10.1186/s12872-019-1187-z,,1 mmol/L lower LDL
