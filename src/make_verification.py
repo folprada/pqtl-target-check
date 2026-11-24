@@ -45,6 +45,11 @@ def link(table):
     return f"[{table}](results/tables/{table})"
 
 
+def step_name(step):
+    """ "step 3" for a step of the analysis; the plain name for anything else."""
+    return f"step {step}" if str(step).isdigit() else str(step)
+
+
 def one_line(text):
     """A note from config.yaml as one line (YAML may end it with a line break)."""
     return " ".join(text.split())
@@ -227,7 +232,7 @@ for item in fourteen:
     tables_used = sorted({row["table"] for row in item["rows"]})
     if tables_used:
         lines.append("- Made in: " + ", ".join(
-            f"step {step_of_table[table]} ({link(table)})" for table in tables_used))
+            f"{step_name(step_of_table[table])} ({link(table)})" for table in tables_used))
     parts.append("\n".join(lines))
     if item["rows"]:
         parts.append(markdown_table(

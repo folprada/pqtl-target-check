@@ -65,7 +65,7 @@ Settings and every number taken from a publication are in `config.yaml`, each wi
 
 ## System
 
-Ubuntu 26.04 under WSL 2 on Windows 11, Python 3.12. Package versions are pinned in `requirements.txt`. The test badge of an automatic run on GitHub will be added here.
+Ubuntu 26.04 under WSL 2 on Windows 11, Python 3.12. Package versions are pinned in `requirements.txt`. {test_badge}
 
 ## Limits
 

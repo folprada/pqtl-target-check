@@ -2,7 +2,8 @@
 
 import pytest
 
-from checks import count_results, markdown_cell, markdown_table, overall_result, result_text
+from checks import (count_results, github_run_row, markdown_cell, markdown_table, overall_result,
+                    result_text)
 
 
 def test_result_text_of_a_judged_row():
@@ -67,3 +68,19 @@ def test_markdown_table():
 def test_markdown_table_refuses_a_row_of_the_wrong_length():
     with pytest.raises(ValueError):
         markdown_table(["check", "result"], [["rows"]])
+
+
+RUN = {"number": 7, "conclusion": "success", "headSha": "0123456789abcdef", "createdAt": "2026-11-24T14:56:07Z",
+       "url": "https://github.com/someone/project/actions/runs/1"}
+
+
+def test_github_run_that_succeeded():
+    row = github_run_row(RUN)
+    assert row["result"] == "PASS"
+    assert row["our_value"] == "run 7 of 2026-11-24, commit 0123456: success"
+
+
+def test_github_run_that_failed_is_a_fail():
+    row = github_run_row(dict(RUN, conclusion="failure"))
+    assert row["result"] == "FAIL"
+    assert row["our_value"].endswith("failure")

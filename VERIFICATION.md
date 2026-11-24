@@ -14,7 +14,7 @@ How to read it:
 
 ## Result
 
-**13 of 14 checks pass. 1 not done yet: number 14.**
+**14 of 14 checks pass.**
 
 | # | Check | Expected | Our value | Checked against | Result |
 |-|-|-|-|-|-|
@@ -31,11 +31,11 @@ How to read it:
 | 11 | T allele on coronary disease | Lower, odds ratio near 0.8 | odds ratio 0.778 per allele (beta -0.25133779) (and 1 more, see below) | The plan's conversion of the UCL result | PASS |
 | 12 | Odds ratio per 1 mmol/L lower LDL | Near 0.4 to 0.6 | 0.51 (95% CI 0.46 to 0.58) (and 1 more, see below) | Ference 2016: 0.44. UCL (Schmidt 2019): 0.53 | PASS |
 | 13 | F-statistics | Far above 10 | 529 and 6389 | Rule of thumb | PASS |
-| 14 | Tests on GitHub's Linux machine | Green badge | Not run on GitHub yet. On the Linux machine of this analysis: 87 passed. | GitHub Actions | NOT DONE |
+| 14 | Tests on GitHub's Linux machine | Green badge | run 1 of 2026-11-24, commit ec627a1: success | GitHub Actions | PASS |
 
 ## Every check the pipeline makes
 
-The fourteen checks are a selection. While it runs, the pipeline makes 69 checks in all: 69 pass and 0 fail. 6 more rows are safeguards and 23 are information. Many of the checks compare one stage of the pipeline with another: a row count before and after an operation, or a value before and after conversion. They guard against slips in the code. They are not outside evidence; that is the job of the fourteen checks above.
+The fourteen checks are a selection. While it runs, the pipeline makes 70 checks in all: 70 pass and 0 fail. 6 more rows are safeguards and 23 are information. Many of the checks compare one stage of the pipeline with another: a row count before and after an operation, or a value before and after conversion. They guard against slips in the code. They are not outside evidence; that is the job of the fourteen checks above.
 
 | Step | What the step does | Check table | Checks | Pass | Fail | Safeguards | Information rows |
 |-|-|-|-|-|-|-|-|
@@ -48,7 +48,8 @@ The fourteen checks are a selection. While it runs, the pipeline makes 69 checks
 | 7 | The cis region | [step7_checks.csv](results/tables/step7_checks.csv) | 5 | 5 | 0 | 0 | 1 |
 | 8 | The same variant in the LDL and heart-disease files | [step8_checks.csv](results/tables/step8_checks.csv) | 9 | 9 | 0 | 1 | 5 |
 | 9 | Mendelian randomization | [step9_checks.csv](results/tables/step9_checks.csv) | 7 | 7 | 0 | 0 | 4 |
-|  | All steps |  | 69 | 69 | 0 | 6 | 23 |
+| GitHub | The tests, run by GitHub on its own Linux machine | [github_tests.csv](results/tables/github_tests.csv) | 1 | 1 | 0 | 0 | 0 |
+|  | All steps |  | 70 | 70 | 0 | 6 | 23 |
 
 ## How to repeat this
 
@@ -272,11 +273,14 @@ The LDL file gives effects in SD of LDL. To speak of mmol/L, 1 SD needs a size i
 
 - Expected: Green badge
 - Checked against: GitHub Actions
-- Result: **NOT DONE**
+- Result: **PASS**
+- Made in: GitHub ([github_tests.csv](results/tables/github_tests.csv))
 
-Not run on GitHub yet. On the Linux machine of this analysis: 87 passed.
+| Check | Our value | Outside value | Source | Result |
+|-|-|-|-|-|
+| The tests pass on GitHub's Linux machine | run 1 of 2026-11-24, commit ec627a1: success | success | GitHub Actions, https://github.com/folprada/pqtl-target-check/actions/runs/45419641438 | PASS |
 
-There is no GitHub repository yet, so this check is open. This script ran the tests itself before it wrote this file.
+After every upload GitHub runs the tests on its own Linux machine. The row is the answer GitHub gave when src/fetch_github_tests.py last asked, so it names the run and the version that was tested; `make github-tests` asks again. This script also ran the tests itself before it wrote this file.
 
 ## Information rows
 
@@ -333,7 +337,7 @@ The plan converts three published numbers to the units of this analysis. `src/09
 
 ## Tests
 
-Result of the test run made by this script: **87 passed**. A test feeds a function an input whose answer was worked out by hand or taken from a published value. The plan asks for at least the tests below; the script checked that each one exists.
+Result of the test run made by this script: **89 passed**. A test feeds a function an input whose answer was worked out by hand or taken from a published value. The plan asks for at least the tests below; the script checked that each one exists.
 
 | Test the plan asks for | File | Test |
 |-|-|-|

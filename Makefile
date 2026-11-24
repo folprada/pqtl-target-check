@@ -11,7 +11,7 @@
 
 PYTHON ?= python
 
-.PHONY: all test step1 step2 step3 step4 step5 step6 step7 step8 step9 verification report
+.PHONY: all test step1 step2 step3 step4 step5 step6 step7 step8 step9 verification report github-tests
 
 all: step1 step2 step3 step4 step5 step6 step7 step8 step9 verification report
 
@@ -67,6 +67,11 @@ verification:
 # README.md, report/report.md and report/target_card.md, filled in from the
 # result tables. Then pandoc turns the report into one web page,
 # report/report.html, which a browser can print to PDF (two pages, A4).
+# Ask GitHub how its last test run ended and save the answer for check 14.
+# Not part of `make all`: it needs the internet and a GitHub login (gh).
+github-tests:
+	$(PYTHON) src/fetch_github_tests.py
+
 report:
 	$(PYTHON) src/make_report.py
 	cd report && pandoc report.md --standalone --embed-resources --css report.css --output report.html

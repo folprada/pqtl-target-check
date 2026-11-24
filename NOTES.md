@@ -770,3 +770,11 @@ would deCODE do? What was checked, and what came out:
     so this applies to our variant. It is the reason for the comparison with
     two other measuring methods in step 6; the report's limit 2 now cites
     the note. The note does not hold the definitions of item 108.
+110. **The repository is on GitHub, and check 14 is now a real check.** After
+    the first upload GitHub ran the tests on its own Linux machine and they
+    passed (run 1). `src/fetch_github_tests.py` asks GitHub for the newest
+    finished run and saves the answer as `results/tables/github_tests.csv`;
+    `VERIFICATION.md` reads check 14 from that table, so 14 of 14 checks
+    pass. The table names the run and the version it tested. That version is
+    always one behind the version that holds the table, because the table
+    can only be written after the run. `make github-tests` renews it.

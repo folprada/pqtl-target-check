@@ -12,4 +12,4 @@ number,check,expected,our_value,further_rows,checked_against,result
 11,T allele on coronary disease,"Lower, odds ratio near 0.8",odds ratio 0.778 per allele (beta -0.25133779),1,The plan's conversion of the UCL result,PASS
 12,Odds ratio per 1 mmol/L lower LDL,Near 0.4 to 0.6,0.51 (95% CI 0.46 to 0.58),1,Ference 2016: 0.44. UCL (Schmidt 2019): 0.53,PASS
 13,F-statistics,Far above 10,529 and 6389,0,Rule of thumb,PASS
-14,Tests on GitHub's Linux machine,Green badge,Not run on GitHub yet. On the Linux machine of this analysis: 87 passed.,0,GitHub Actions,NOT DONE
+14,Tests on GitHub's Linux machine,Green badge,"run 1 of 2026-11-24, commit ec627a1: success",0,GitHub Actions,PASS

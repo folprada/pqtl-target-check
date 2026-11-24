@@ -6,7 +6,7 @@ date: "24 November 2026"
 
 <!-- Made by src/make_report.py from report/templates/report.md and the tables in results/tables. Do not edit by hand. -->
 
-Repository: the link will be added when the repository is public
+Repository: <https://github.com/folprada/pqtl-target-check>
 
 ## Summary
 
@@ -70,7 +70,7 @@ PCSK9 is a positive control. A drug that blocks it, evolocumab, is on the market
 
 ## Checks
 
-13 of the 14 checks fixed in the plan before the analysis pass; not passed or not done yet: check 14 (Tests on GitHub's Linux machine, NOT DONE). The filled-in table is in `VERIFICATION.md`. The pipeline makes 69 checks while it runs and stops at the first failure, and 87 tests with hand-checked answers cover the functions. The code and the result tables were then reviewed a second time from scratch, without the notes: none of the three classic errors (flipped effect allele, mixed genome builds, mixed units) was found, and what was found is listed in `NOTES.md`.
+14 of the 14 checks fixed in the plan before the analysis pass; none is open. The filled-in table is in `VERIFICATION.md`. The pipeline makes 70 checks while it runs and stops at the first failure, and 89 tests with hand-checked answers cover the functions. The code and the result tables were then reviewed a second time from scratch, without the notes: none of the three classic errors (flipped effect allele, mixed genome builds, mixed units) was found, and what was found is listed in `NOTES.md`.
 
 ## Limits
 

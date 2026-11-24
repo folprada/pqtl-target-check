@@ -262,8 +262,8 @@ outside_values:
 report:
   author: Adam Folprecht
   date: 24 November 2026
-  # Filled in when the repository is public. Empty: the documents say so.
-  repository_url: ""
+  # The address of the repository. Empty: the documents say that it will follow.
+  repository_url: https://github.com/folprada/pqtl-target-check
   # The licence of the code (file LICENSE).
   licence: MIT
   # The line about AI help in the README: the author's own statement.
@@ -512,6 +512,7 @@ verification_document:
     - {step: 7, table: step7_checks.csv, what: "The cis region"}
     - {step: 8, table: step8_checks.csv, what: "The same variant in the LDL and heart-disease files"}
     - {step: 9, table: step9_checks.csv, what: "Mendelian randomization"}
+    - {step: GitHub, table: github_tests.csv, what: "The tests, run by GitHub on its own Linux machine"}
 
   fourteen_checks:
     - number: 1
@@ -690,12 +691,14 @@ verification_document:
       check: Tests on GitHub's Linux machine
       expected: Green badge
       checked_against: GitHub Actions
-      rows: []
-      # {tests} is replaced by the result of the test run, for example "62 passed".
-      value_without_rows: "Not run on GitHub yet. On the Linux machine of this analysis: {tests}."
+      rows:
+        - [github_tests.csv, "The tests pass on GitHub's Linux machine"]
       note: >
-        There is no GitHub repository yet, so this check is open. This script
-        ran the tests itself before it wrote this file.
+        After every upload GitHub runs the tests on its own Linux machine.
+        The row is the answer GitHub gave when src/fetch_github_tests.py last
+        asked, so it names the run and the version that was tested;
+        `make github-tests` asks again. This script also ran the tests itself
+        before it wrote this file.
 
   # Rows shown in the section on the plan's three conversions.
   conversion_rows:

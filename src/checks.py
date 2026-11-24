@@ -31,6 +31,23 @@ def result_text(passed, safeguard=False):
     return "PASS"
 
 
+def github_run_row(run):
+    """One row of a check table from GitHub's answer about a test run.
+
+    `run` is a dictionary with the keys "number", "conclusion", "headSha",
+    "url" and "createdAt", as GitHub's command-line tool returns them. The
+    check passes only if GitHub's conclusion is "success".
+    """
+    return {
+        "check": "The tests pass on GitHub's Linux machine",
+        "our_value": (f"run {run['number']} of {run['createdAt'][:10]}, "
+                      f"commit {run['headSha'][:7]}: {run['conclusion']}"),
+        "outside_value": "success",
+        "source": f"GitHub Actions, {run['url']}",
+        "result": result_text(run["conclusion"] == "success"),
+    }
+
+
 def count_results(results):
     """Count how often each result occurs.
 

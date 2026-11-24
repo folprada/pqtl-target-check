@@ -142,11 +142,18 @@ data_table = markdown_table(
 # 3. The values for the gaps of the templates
 # ---------------------------------------------------------------------------
 if settings["repository_url"]:
-    repository = settings["repository_url"]
-    clone_address = settings["repository_url"]
+    url = settings["repository_url"]
+    repository = f"<{url}>"
+    clone_address = url
+    # The badge is a small picture that GitHub keeps up to date: green if the
+    # last test run passed.
+    test_badge = (f"[![tests]({url}/actions/workflows/tests.yml/badge.svg)]"
+                  f"({url}/actions/workflows/tests.yml) "
+                  "GitHub runs the tests on its own Linux machine after every upload.")
 else:
     repository = "the link will be added when the repository is public"
     clone_address = "<address of this repository>"
+    test_badge = "The tests will also run on GitHub once the repository exists."
 if settings["licence"]:
     licence_text = (f"The code is under the {settings['licence']} licence, see `LICENSE`. "
                     "The data belong to their providers and are not part of this repository.")
@@ -160,6 +167,7 @@ values = {
     "repository": repository,
     "clone_address": clone_address,
     "licence_text": licence_text,
+    "test_badge": test_badge,
     "ai_statement": " ".join(settings["ai_statement"].split()),
     "gene": gene,
     "seqid": config["protein"]["seqid"],

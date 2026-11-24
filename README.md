@@ -29,7 +29,7 @@ All effects are per copy of the T allele of rs11591147. Positions are GRCh38 in 
 ## How to run it
 
 ```bash
-git clone <address of this repository>
+git clone https://github.com/folprada/pqtl-target-check
 cd pqtl-target-check
 pip install -r requirements.txt
 # put the raw files listed in data/MANIFEST.md into data/raw
@@ -59,7 +59,7 @@ deCODE's files are downloaded through a form on its website. Its terms allow use
 
 ## Checks
 
-13 of the 14 checks that were fixed before the analysis pass; not passed or not done yet: check 14 (Tests on GitHub's Linux machine, NOT DONE). Each line compares a value from this analysis with a source outside it. "The plan" in these files is the project plan, written before the analysis started; it is not part of this repository. Details, and everything that could not be confirmed, are in [VERIFICATION.md](VERIFICATION.md).
+14 of the 14 checks that were fixed before the analysis pass; none is open. Each line compares a value from this analysis with a source outside it. "The plan" in these files is the project plan, written before the analysis started; it is not part of this repository. Details, and everything that could not be confirmed, are in [VERIFICATION.md](VERIFICATION.md).
 
 | # | Check | Expected | Our value | Checked against | Result |
 |-|-|-|-|-|-|
@@ -76,9 +76,9 @@ deCODE's files are downloaded through a form on its website. Its terms allow use
 | 11 | T allele on coronary disease | Lower, odds ratio near 0.8 | odds ratio 0.778 per allele (beta -0.25133779) (and 1 more in VERIFICATION.md) | The plan's conversion of the UCL result | PASS |
 | 12 | Odds ratio per 1 mmol/L lower LDL | Near 0.4 to 0.6 | 0.51 (95% CI 0.46 to 0.58) (and 1 more in VERIFICATION.md) | Ference 2016: 0.44. UCL (Schmidt 2019): 0.53 | PASS |
 | 13 | F-statistics | Far above 10 | 529 and 6389 | Rule of thumb | PASS |
-| 14 | Tests on GitHub's Linux machine | Green badge | Not run on GitHub yet. On the Linux machine of this analysis: 87 passed. | GitHub Actions | NOT DONE |
+| 14 | Tests on GitHub's Linux machine | Green badge | run 1 of 2026-11-24, commit ec627a1: success | GitHub Actions | PASS |
 
-Behind these stand 69 checks that the pipeline makes while it runs, and 87 tests with hand-checked answers. Problems met on the way, and how each was found, are in [NOTES.md](NOTES.md).
+Behind these stand 70 checks that the pipeline makes while it runs, and 89 tests with hand-checked answers. Problems met on the way, and how each was found, are in [NOTES.md](NOTES.md).
 
 ## How the code is organised
 
@@ -99,7 +99,7 @@ Settings and every number taken from a publication are in `config.yaml`, each wi
 
 ## System
 
-Ubuntu 26.04 under WSL 2 on Windows 11, Python 3.12. Package versions are pinned in `requirements.txt`. The test badge of an automatic run on GitHub will be added here.
+Ubuntu 26.04 under WSL 2 on Windows 11, Python 3.12. Package versions are pinned in `requirements.txt`. [![tests](https://github.com/folprada/pqtl-target-check/actions/workflows/tests.yml/badge.svg)](https://github.com/folprada/pqtl-target-check/actions/workflows/tests.yml) GitHub runs the tests on its own Linux machine after every upload.
 
 ## Limits
 
