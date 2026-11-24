@@ -1,7 +1,7 @@
 ---
 title: "deCODE's public pQTL data recover the genetic case for PCSK9 inhibition"
 author: "Adam Folprecht"
-date: "21 November 2026"
+date: "24 November 2026"
 ---
 
 <!-- Made by src/make_report.py from report/templates/report.md and the tables in results/tables. Do not edit by hand. -->
@@ -42,7 +42,7 @@ PCSK9 is a positive control. A drug that blocks it, evolocumab, is on the market
 
 **Genome-wide.** 743 rows of the file, at 688 positions, pass the paper's significance line (p below 1.8 × 10⁻⁹). Grouped by distance they form 15 loci. Lambda, which measures inflation of the test statistics, is 0.99. Left: all chromosomes. Right: the region of the gene.
 
-<img src="../results/figures/fig1_manhattan.png" width="52%" alt="Manhattan plot"> <img src="../results/figures/fig3_regional.png" width="37%" alt="Regional plot of the PCSK9 gene">
+<img src="../results/figures/fig1_manhattan.png" width="51%" alt="Manhattan plot"> <img src="../results/figures/fig3_regional.png" width="36%" alt="Regional plot of the PCSK9 gene">
 
 **The signal at the gene.** The strongest association with the PCSK9 level in the whole genome is rs11591147 (R46L), which lies inside the PCSK9 gene, 529 DNA letters after its start in the gene catalogue used (gencodeV50): each T allele goes with a PCSK9 level that is 0.89 SD lower (−log10 p = 116.4, frequency of the T allele 1.2%). Ensembl's Variant Effect Predictor classifies this allele as a missense variant of PCSK9 that changes amino acid 46 of the protein from R to L.
 
@@ -70,12 +70,12 @@ PCSK9 is a positive control. A drug that blocks it, evolocumab, is on the market
 
 ## Checks
 
-13 of the 14 checks fixed in the plan before the analysis pass; not passed or not done yet: check 14 (Tests on GitHub's Linux machine, NOT DONE). The filled-in table is in `VERIFICATION.md`. The pipeline makes 69 checks while it runs and stops at the first failure, and 86 tests with hand-checked answers cover the functions. The code and the result tables were then reviewed a second time from scratch, without the notes: none of the three classic errors (flipped effect allele, mixed genome builds, mixed units) was found, and what was found is listed in `NOTES.md`.
+13 of the 14 checks fixed in the plan before the analysis pass; not passed or not done yet: check 14 (Tests on GitHub's Linux machine, NOT DONE). The filled-in table is in `VERIFICATION.md`. The pipeline makes 69 checks while it runs and stops at the first failure, and 87 tests with hand-checked answers cover the functions. The code and the result tables were then reviewed a second time from scratch, without the notes: none of the three classic errors (flipped effect allele, mixed genome builds, mixed units) was found, and what was found is listed in `NOTES.md`.
 
 ## Limits
 
 1. **One variant.** Mendelian randomization assumes that the variant affects heart disease only through PCSK9. For a variant inside the gene this is reasonable, but with one variant it cannot be tested.
-2. **A missense variant.** It could distort the measurement itself. Three measuring methods agree in direction, and the main result is scaled by LDL, not by the protein level.
+2. **A missense variant.** It could change how the measuring reagent binds, a risk the paper's own Supplementary Note describes. Three measuring methods agree in direction, and the main result is scaled by LDL, not by the protein level.
 3. **Loci by distance.** No conditional analysis or fine-mapping: the correlations between variants in Icelanders are not public. The count of loci is not a count of independent signals.
 4. **Shared people.** deCODE and UK Biobank are in the coronary disease data and UK Biobank is in the LDL data, so the confidence interval is somewhat too narrow.
 5. **Different populations.** Protein data from Iceland, outcome data mostly from other Europeans; the variant is assumed to act the same in both.

@@ -36,7 +36,7 @@ pip install -r requirements.txt
 make all
 ```
 
-`make all` runs steps 1 to 9, then the tests, then writes `VERIFICATION.md`, this file and the report. It stops at the first check that fails. On a desktop PC it takes about four minutes and needs about 8 GB of memory and 15 GB of disk. `make test` runs the tests alone.
+`make all` runs steps 1 to 9, then the tests, then writes `VERIFICATION.md`, this file and the report (the last step needs `pandoc`). It stops at the first check that fails. On a desktop PC it takes about four minutes and needs about 8 GB of memory and 15 GB of disk. `make test` runs the tests alone.
 
 ## Data
 
@@ -55,11 +55,11 @@ make all
 | `READMEEU.txt` | https://www.ebi.ac.uk/gwas/ (GWAS Catalog, study GCST90132314, readme, saved under a different file name) |
 | `md5sum.txt` | https://www.ebi.ac.uk/gwas/ (GWAS Catalog, study GCST90132314, official MD5 checksums) |
 
-deCODE's files are downloaded through a form on its website. Please read and follow the terms shown there.
+deCODE's files are downloaded through a form on its website. Its terms allow use for scientific purposes only and forbid redistributing the downloaded files. This repository contains none of them, only results derived from them. The one larger cut-out the pipeline makes (the significant rows with their loci) stays in `data/`, which is not published.
 
 ## Checks
 
-13 of the 14 checks that were fixed before the analysis pass; not passed or not done yet: check 14 (Tests on GitHub's Linux machine, NOT DONE). Each line compares a value from this analysis with a source outside it. Details, and everything that could not be confirmed, are in [VERIFICATION.md](VERIFICATION.md).
+13 of the 14 checks that were fixed before the analysis pass; not passed or not done yet: check 14 (Tests on GitHub's Linux machine, NOT DONE). Each line compares a value from this analysis with a source outside it. "The plan" in these files is the project plan, written before the analysis started; it is not part of this repository. Details, and everything that could not be confirmed, are in [VERIFICATION.md](VERIFICATION.md).
 
 | # | Check | Expected | Our value | Checked against | Result |
 |-|-|-|-|-|-|
@@ -76,9 +76,9 @@ deCODE's files are downloaded through a form on its website. Please read and fol
 | 11 | T allele on coronary disease | Lower, odds ratio near 0.8 | odds ratio 0.778 per allele (beta -0.25133779) (and 1 more in VERIFICATION.md) | The plan's conversion of the UCL result | PASS |
 | 12 | Odds ratio per 1 mmol/L lower LDL | Near 0.4 to 0.6 | 0.51 (95% CI 0.46 to 0.58) (and 1 more in VERIFICATION.md) | Ference 2016: 0.44. UCL (Schmidt 2019): 0.53 | PASS |
 | 13 | F-statistics | Far above 10 | 529 and 6389 | Rule of thumb | PASS |
-| 14 | Tests on GitHub's Linux machine | Green badge | Not run on GitHub yet. On the Linux machine of this analysis: 86 passed. | GitHub Actions | NOT DONE |
+| 14 | Tests on GitHub's Linux machine | Green badge | Not run on GitHub yet. On the Linux machine of this analysis: 87 passed. | GitHub Actions | NOT DONE |
 
-Behind these stand 69 checks that the pipeline makes while it runs, and 86 tests with hand-checked answers. Problems met on the way, and how each was found, are in [NOTES.md](NOTES.md).
+Behind these stand 69 checks that the pipeline makes while it runs, and 87 tests with hand-checked answers. Problems met on the way, and how each was found, are in [NOTES.md](NOTES.md).
 
 ## How the code is organised
 
@@ -104,7 +104,7 @@ Ubuntu 26.04 under WSL 2 on Windows 11, Python 3.12. Package versions are pinned
 ## Limits
 
 1. One variant: the main assumption of Mendelian randomization cannot be tested.
-2. A missense variant, which could distort the protein measurement. Three measuring methods agree in direction, and the main result is scaled by LDL.
+2. A missense variant, which could change how the measuring reagent binds (the paper's Supplementary Note describes this risk). Three measuring methods agree in direction, and the main result is scaled by LDL.
 3. Loci are grouped by distance. Without the correlations between variants in Icelanders there is no conditional analysis and no fine-mapping.
 4. Some people are in more than one data set, so the confidence interval is somewhat too narrow.
 5. The protein data are Icelandic, the outcome data mostly other Europeans.
@@ -123,7 +123,7 @@ Ubuntu 26.04 under WSL 2 on Windows 11, Python 3.12. Package versions are pinned
 
 ## Licence
 
-No licence has been chosen yet. The data belong to their providers and are not part of this repository.
+The code is under the MIT licence, see `LICENSE`. The data belong to their providers and are not part of this repository.
 
 ## AI help
 

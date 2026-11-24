@@ -14,10 +14,10 @@ import matplotlib.pyplot as plt
 
 # Colours (hex codes).
 SURFACE = "#ffffff"            # background
-TEXT = "#0b0b0b"               # titles
-TEXT_SECONDARY = "#52514e"     # axis labels, notes
-GRID = "#e1e0d9"               # grid lines
-AXIS = "#c3c2b7"               # axis lines
+TEXT = "#111111"               # titles
+TEXT_SECONDARY = "#4d4d4d"     # axis labels, notes
+GRID = "#e4e4e4"               # grid lines
+AXIS = "#bdbdbd"               # axis lines
 BLUE = "#2a78d6"               # the main data colour
 BLUE_DARK = "#1c5cab"          # a darker step of the same blue
 BLUE_LIGHT = "#6da7ec"         # a lighter step of the same blue

@@ -28,7 +28,7 @@ pip install -r requirements.txt
 make all
 ```
 
-`make all` runs steps 1 to 9, then the tests, then writes `VERIFICATION.md`, this file and the report. It stops at the first check that fails. On a desktop PC it takes about four minutes and needs about 8 GB of memory and 15 GB of disk. `make test` runs the tests alone.
+`make all` runs steps 1 to 9, then the tests, then writes `VERIFICATION.md`, this file and the report (the last step needs `pandoc`). It stops at the first check that fails. On a desktop PC it takes about four minutes and needs about 8 GB of memory and 15 GB of disk. `make test` runs the tests alone.
 
 ## Data
 
@@ -36,11 +36,11 @@ make all
 
 {data_table}
 
-deCODE's files are downloaded through a form on its website. Please read and follow the terms shown there.
+deCODE's files are downloaded through a form on its website. Its terms allow use for scientific purposes only and forbid redistributing the downloaded files. This repository contains none of them, only results derived from them. The one larger cut-out the pipeline makes (the significant rows with their loci) stays in `data/`, which is not published.
 
 ## Checks
 
-{plan_passed} of the {plan_total} checks that were fixed before the analysis pass; {plan_not_done_text}. Each line compares a value from this analysis with a source outside it. Details, and everything that could not be confirmed, are in [VERIFICATION.md](VERIFICATION.md).
+{plan_passed} of the {plan_total} checks that were fixed before the analysis pass; {plan_not_done_text}. Each line compares a value from this analysis with a source outside it. "The plan" in these files is the project plan, written before the analysis started; it is not part of this repository. Details, and everything that could not be confirmed, are in [VERIFICATION.md](VERIFICATION.md).
 
 {verification_table}
 
@@ -70,7 +70,7 @@ Ubuntu 26.04 under WSL 2 on Windows 11, Python 3.12. Package versions are pinned
 ## Limits
 
 1. One variant: the main assumption of Mendelian randomization cannot be tested.
-2. A missense variant, which could distort the protein measurement. Three measuring methods agree in direction, and the main result is scaled by LDL.
+2. A missense variant, which could change how the measuring reagent binds (the paper's Supplementary Note describes this risk). Three measuring methods agree in direction, and the main result is scaled by LDL.
 3. Loci are grouped by distance. Without the correlations between variants in Icelanders there is no conditional analysis and no fine-mapping.
 4. Some people are in more than one data set, so the confidence interval is somewhat too narrow.
 5. The protein data are Icelandic, the outcome data mostly other Europeans.

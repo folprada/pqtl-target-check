@@ -10,8 +10,8 @@
 The outside numbers of 2 and 3 are in config.yaml (outside_values), each with
 its source. The paper's numbers are read from the Excel file by this script.
 
-Reads data/interim/pcsk9_qc.parquet, results/tables/loci.csv and
-step5_locus_members.csv, and the paper's Excel file. Writes, in results/tables/:
+Reads data/interim/pcsk9_qc.parquet and locus_members.csv, results/tables/loci.csv,
+and the paper's Excel file. Writes, in results/tables/:
   verification_pqtl.csv         check, our value, outside value, source, result
   step6_paper_comparison.csv    the paper's associations next to our values
   step6_our_loci_vs_paper.csv   each of our loci and what the paper has there
@@ -27,6 +27,7 @@ import duckdb
 
 from common import PROJECT_DIR, load_config, read_excel_sheet
 from harmonise import beta_for_allele, trim_shared_letters
+from loci import cis_by_region, cis_or_trans
 
 config = load_config()
 tables_dir = PROJECT_DIR / "results/tables"
@@ -80,7 +81,7 @@ def add_check(check, our_value, outside_value, source, passed):
 
 
 our_loci = read_csv(tables_dir / "loci.csv")
-members = read_csv(tables_dir / "step5_locus_members.csv")
+members = read_csv(PROJECT_DIR / "data/interim/locus_members.csv")
 locus_of_variant = {m["variant"]: int(m["locus"]) for m in members}
 our_lead_names = {row["lead_variant"] for row in our_loci}
 
@@ -89,7 +90,7 @@ our_lead_names = {row["lead_variant"] for row in our_loci}
 # ---------------------------------------------------------------------------
 header, table = read_excel_sheet(excel_path, "ST02", header_row=3)
 NEEDED = ["SeqId", "variant", "chr (var.)", "pos (var.)", "region start", "region end",
-          "Amin", "Amaj", "MAF (%)", "cis/ trans", "closest genes", "TSS (prot.)",
+          "Amin", "Amaj", "MAF (%)", "cis/ trans", "closest genes", "TSS (prot.)", "chr (prot.)",
           "beta (adj.)", "beta (unadj.)", "-Log10(P) (adj.)", "-Log10(P) (unadj.)",
           "Rank (cond. sign.)", "Count (cond. sign.)"]
 missing = [name for name in NEEDED if name not in header]
@@ -100,6 +101,78 @@ print(f"The paper's table has {len(table):,} rows, {len(paper)} of them for SeqI
 
 gene_row = read_csv(tables_dir / "step5_gene_position.csv")[0]
 gene_start = int(gene_row["gene_start"])
+
+# ---------------------------------------------------------------------------
+# 1a. What the paper's table shows about the paper's own rules
+# ---------------------------------------------------------------------------
+# The paper's Methods could not be read: the article is not open access. But
+# its table has 28,191 rows for all proteins, and three of its rules can be
+# read off those rows. Each is tested on every row, not on ours alone.
+def to_number(value):
+    """A cell of the Excel table as a number, or None if it holds no number."""
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
+# Rule 1: which rows are called cis? Two candidates: "the variant lies within
+# the window of the gene's start" (our rule in step 5) and "the region of the
+# signal holds the gene's start".
+n_with_start = n_by_distance = n_by_region = 0
+for row in table:
+    tss = to_number(row["TSS (prot.)"])
+    if tss is None:
+        continue
+    n_with_start += 1
+    by_distance = cis_or_trans(row["chr (var.)"], to_number(row["pos (var.)"]),
+                               row["chr (prot.)"], tss, window)
+    by_region = cis_by_region(row["chr (var.)"], row["chr (prot.)"], tss,
+                              to_number(row["region start"]), to_number(row["region end"]))
+    # Our distance rule has a third label for "same chromosome, further away".
+    # The paper has two labels, so that third one counts as trans here.
+    n_by_distance += row["cis/ trans"] == ("cis" if by_distance == "cis" else "trans")
+    n_by_region += row["cis/ trans"] == by_region
+
+# Rule 2: what does "adj." mean? Compare it with "unadj." separately for
+# signals that are alone in their region and for second or later signals.
+alone = [row for row in table if to_number(row["Count (cond. sign.)"]) == 1]
+later = [row for row in table if (to_number(row["Rank (cond. sign.)"]) or 0) >= 2]
+
+
+def adjusted_equals_unadjusted(row):
+    return (row["beta (adj.)"] == row["beta (unadj.)"]
+            and row["-Log10(P) (adj.)"] == row["-Log10(P) (unadj.)"])
+
+
+n_alone_equal = sum(adjusted_equals_unadjusted(row) for row in alone)
+n_later_differ = sum(not adjusted_equals_unadjusted(row) for row in later)
+
+# Rule 3: how wide is the region of our protein? Compare its ends with the
+# first and the last signal in it.
+cis_rows_of_paper = [row for row in paper if row["cis/ trans"] == "cis"]
+first_signal = min(int(row["pos (var.)"]) for row in cis_rows_of_paper)
+last_signal = max(int(row["pos (var.)"]) for row in cis_rows_of_paper)
+region_start = int(cis_rows_of_paper[0]["region start"])
+region_end = int(cis_rows_of_paper[0]["region end"])
+our_leads_inside = [row["locus"] for row in our_loci
+                    if row["chromosome"] == cis_rows_of_paper[0]["chr (var.)"]
+                    and region_start <= int(row["position"]) <= region_end]
+
+write_csv(tables_dir / "step6_paper_rules.csv", [
+    {"question": "Which rows does the paper call cis?",
+     "tested_rule": f"the variant lies within {window} letters of the start of the protein's gene",
+     "rows_that_fit": n_by_distance, "rows_tested": n_with_start, "genome_build": genome_build},
+    {"question": "Which rows does the paper call cis?",
+     "tested_rule": "the region of the signal holds the start of the protein's gene",
+     "rows_that_fit": n_by_region, "rows_tested": n_with_start, "genome_build": genome_build},
+    {"question": "What is adj. against unadj.?",
+     "tested_rule": "adj. equals unadj. where a signal is the only one of its region",
+     "rows_that_fit": n_alone_equal, "rows_tested": len(alone), "genome_build": genome_build},
+    {"question": "What is adj. against unadj.?",
+     "tested_rule": "adj. differs from unadj. where a signal is the second or a later one of its region",
+     "rows_that_fit": n_later_differ, "rows_tested": len(later), "genome_build": genome_build},
+])
 
 comparison = []
 for p in paper:
@@ -269,6 +342,22 @@ add_check("Rows equal to the paper after rounding our value to the paper's 2 dec
           + f". -log10 p: {n_p_equal} of {len(found)} equal, {len(p_last_digit)} differ by one unit of the "
           f"last digit, {len(p_more)} by more: {'; '.join(p_more)}",
           "written as ours / paper's; all are inside the tolerances of the checks above",
+          PAPER, None)
+add_check("The paper calls a signal cis when its region holds the start of the gene",
+          f"this rule gives the paper's label in {n_by_region} of {n_with_start} rows of its table; "
+          f"'variant within {window // 1_000_000} Mb of the gene's start' in {n_by_distance}",
+          "read off the paper's table, all proteins; the Methods were not read",
+          PAPER, None)
+add_check("'adj.' in the paper's table is the value after allowing for other signals",
+          f"adj. equals unadj. in {n_alone_equal} of {len(alone)} rows that are the only signal of their "
+          f"region, and differs in {n_later_differ} of {len(later)} rows that are a second or later signal",
+          "read off the paper's table, all proteins; the Methods were not read",
+          PAPER, None)
+add_check(f"The paper's region for {gene}",
+          f"{cis_rows_of_paper[0]['chr (var.)']}:{region_start}-{region_end}; first signal minus "
+          f"{first_signal - region_start}, last signal plus {region_end - last_signal}; "
+          f"lead variants of our loci inside it: {', '.join(our_leads_inside)}",
+          f"our window is {window}",
           PAPER, None)
 n_unadj = sum(row["closer_to"] == "unadj." for row in found)
 add_check("Our -log10 p is closer to the paper's unadjusted than to its adjusted value",

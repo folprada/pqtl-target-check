@@ -30,7 +30,7 @@ Per 1 mmol/L lower LDL the genetic odds ratio is {main_or} (95% CI {main_ci_low}
 
 **Genome-wide.** {sig_rows} rows of the file, at {sig_positions} positions, pass the paper's significance line (p below {p_threshold}). Grouped by distance they form {n_loci} loci. Lambda, which measures inflation of the test statistics, is {lambda_all}. Left: all chromosomes. Right: the region of the gene.
 
-<img src="../results/figures/fig1_manhattan.png" width="52%" alt="Manhattan plot"> <img src="../results/figures/fig3_regional.png" width="37%" alt="Regional plot of the PCSK9 gene">
+<img src="../results/figures/fig1_manhattan.png" width="51%" alt="Manhattan plot"> <img src="../results/figures/fig3_regional.png" width="36%" alt="Regional plot of the PCSK9 gene">
 
 **The signal at the gene.** {cis_sentence_1} {cis_sentence_2}
 
@@ -47,7 +47,7 @@ Per 1 mmol/L lower LDL the genetic odds ratio is {main_or} (95% CI {main_ci_low}
 ## Limits
 
 1. **One variant.** Mendelian randomization assumes that the variant affects heart disease only through {gene}. For a variant inside the gene this is reasonable, but with one variant it cannot be tested.
-2. **A missense variant.** It could distort the measurement itself. Three measuring methods agree in direction, and the main result is scaled by LDL, not by the protein level.
+2. **A missense variant.** It could change how the measuring reagent binds, a risk the paper's own Supplementary Note describes. Three measuring methods agree in direction, and the main result is scaled by LDL, not by the protein level.
 3. **Loci by distance.** No conditional analysis or fine-mapping: the correlations between variants in Icelanders are not public. The count of loci is not a count of independent signals.
 4. **Shared people.** deCODE and UK Biobank are in the coronary disease data and UK Biobank is in the LDL data, so the confidence interval is somewhat too narrow.
 5. **Different populations.** Protein data from Iceland, outcome data mostly from other Europeans; the variant is assumed to act the same in both.

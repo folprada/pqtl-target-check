@@ -1,2 +1,2 @@
 plan_checks,plan_checks_passed,plan_checks_failed,plan_checks_not_done,pipeline_checks,pipeline_checks_passed,pipeline_checks_failed,safeguard_rows,information_rows,tests
-14,13,0,1,69,69,0,6,20,86 passed
+14,13,0,1,69,69,0,6,23,87 passed

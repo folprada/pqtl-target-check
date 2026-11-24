@@ -10,7 +10,7 @@ How to read it:
 - PASS or FAIL is decided by the step script, with limits set in `config.yaml`. A FAIL stops the pipeline. INFO marks a value that is reported, not judged.
 - SAFEGUARD marks a row in which the program tested its own bookkeeping, for example that every significant row ended up in exactly one locus. As the code stands such a row cannot fail, so it is not counted as a check. It would stop the pipeline if a later change broke the bookkeeping.
 - Every effect is per copy of the T allele of rs11591147. Positions are GRCh38 in deCODE's files, GRCh37 in the LDL file and GRCh37 in the heart-disease file.
-- the plan in a row means the project plan. It is not part of this repository.
+- "The plan" in a row means the project plan, written before the analysis started. It is not part of this repository.
 
 ## Result
 
@@ -31,11 +31,11 @@ How to read it:
 | 11 | T allele on coronary disease | Lower, odds ratio near 0.8 | odds ratio 0.778 per allele (beta -0.25133779) (and 1 more, see below) | The plan's conversion of the UCL result | PASS |
 | 12 | Odds ratio per 1 mmol/L lower LDL | Near 0.4 to 0.6 | 0.51 (95% CI 0.46 to 0.58) (and 1 more, see below) | Ference 2016: 0.44. UCL (Schmidt 2019): 0.53 | PASS |
 | 13 | F-statistics | Far above 10 | 529 and 6389 | Rule of thumb | PASS |
-| 14 | Tests on GitHub's Linux machine | Green badge | Not run on GitHub yet. On the Linux machine of this analysis: 86 passed. | GitHub Actions | NOT DONE |
+| 14 | Tests on GitHub's Linux machine | Green badge | Not run on GitHub yet. On the Linux machine of this analysis: 87 passed. | GitHub Actions | NOT DONE |
 
 ## Every check the pipeline makes
 
-The fourteen checks are a selection. While it runs, the pipeline makes 69 checks in all: 69 pass and 0 fail. 6 more rows are safeguards and 20 are information. Many of the checks compare one stage of the pipeline with another: a row count before and after an operation, or a value before and after conversion. They guard against slips in the code. They are not outside evidence; that is the job of the fourteen checks above.
+The fourteen checks are a selection. While it runs, the pipeline makes 69 checks in all: 69 pass and 0 fail. 6 more rows are safeguards and 23 are information. Many of the checks compare one stage of the pipeline with another: a row count before and after an operation, or a value before and after conversion. They guard against slips in the code. They are not outside evidence; that is the job of the fourteen checks above.
 
 | Step | What the step does | Check table | Checks | Pass | Fail | Safeguards | Information rows |
 |-|-|-|-|-|-|-|-|
@@ -44,11 +44,11 @@ The fourteen checks are a selection. While it runs, the pipeline makes 69 checks
 | 3 | Quality control of the protein file | [step3_checks.csv](results/tables/step3_checks.csv) | 10 | 10 | 0 | 0 | 1 |
 | 4 | Lambda, QQ plot, Manhattan plot | [step4_checks.csv](results/tables/step4_checks.csv) | 1 | 1 | 0 | 3 | 0 |
 | 5 | Loci, cis or trans | [step5_checks.csv](results/tables/step5_checks.csv) | 3 | 3 | 0 | 2 | 2 |
-| 6 | Comparison with the paper and two other measuring methods | [verification_pqtl.csv](results/tables/verification_pqtl.csv) | 12 | 12 | 0 | 0 | 7 |
+| 6 | Comparison with the paper and two other measuring methods | [verification_pqtl.csv](results/tables/verification_pqtl.csv) | 12 | 12 | 0 | 0 | 10 |
 | 7 | The cis region | [step7_checks.csv](results/tables/step7_checks.csv) | 5 | 5 | 0 | 0 | 1 |
 | 8 | The same variant in the LDL and heart-disease files | [step8_checks.csv](results/tables/step8_checks.csv) | 9 | 9 | 0 | 1 | 5 |
 | 9 | Mendelian randomization | [step9_checks.csv](results/tables/step9_checks.csv) | 7 | 7 | 0 | 0 | 4 |
-|  | All steps |  | 69 | 69 | 0 | 6 | 20 |
+|  | All steps |  | 69 | 69 | 0 | 6 | 23 |
 
 ## How to repeat this
 
@@ -190,7 +190,7 @@ From [step5_named_variants.csv](results/tables/step5_named_variants.csv):
 | MAF agrees with the paper within 0.02 percentage points | 15 of 15 | 15 of 15 | Ferkingstad 2021, Supplementary Table 2 | PASS |
 | The paper's trans lead variants are lead variants of our loci | 7 of 7 | 7 of 7 | Ferkingstad 2021, Supplementary Table 2 | PASS |
 
-The paper's table prints two versions of each number, "adj." and "unadj.". The public file agrees with "unadj." (see the information rows of step 6), so that is the version compared here. The tolerances are in config.yaml (verification), with a comment on which of the paper's rows had been seen before they were set. They allow more than rounding alone, so "agrees" here does not mean "equal to the last printed digit". Every row with both values: results/tables/step6_paper_comparison.csv.
+The paper's table prints two versions of each number, "adj." and "unadj.". The public file agrees with "unadj.", so that is the version compared here. Across the whole table "adj." differs from "unadj." almost only for second and later signals of a region, so it is the value after allowing for the other signals (information rows of step 6). The tolerances are in config.yaml (verification), with a comment on which of the paper's rows had been seen before they were set. They allow more than rounding alone, so "agrees" here does not mean "equal to the last printed digit". Every row with both values: results/tables/step6_paper_comparison.csv.
 
 ### 8. Direction of the T allele on PCSK9
 
@@ -274,7 +274,7 @@ The LDL file gives effects in SD of LDL. To speak of mmol/L, 1 SD needs a size i
 - Checked against: GitHub Actions
 - Result: **NOT DONE**
 
-Not run on GitHub yet. On the Linux machine of this analysis: 86 passed.
+Not run on GitHub yet. On the Linux machine of this analysis: 87 passed.
 
 There is no GitHub repository yet, so this check is open. This script ran the tests itself before it wrote this file.
 
@@ -288,6 +288,9 @@ Values that the step scripts report without judging them. They are listed here b
 | 5 | Significant rows, and the different positions they stand for | 743 rows at 688 positions | a position with several alleles has several rows, and two rows can state one test | the QC file itself |
 | 5 | Lead variants that are the same test as a variant on deCODE's excluded list | locus 2: chr1:53805966:C:C (-log10 p 75.22738) is the mirror of chr1:53805966:A:C (rs995135773); strongest row of the locus at another position: rs779177629, -log10 p 9.04891 | kept, because deCODE's annotation file (its list of variants that are not excluded) keeps the row | deCODE excluded-variants file, annotation file and protein file |
 | 6 | Rows equal to the paper after rounding our value to the paper's 2 decimals | beta: 14 of 15, not rs58255540 (-0.1442 / -0.15). -log10 p: 6 of 15 equal, 5 differ by one unit of the last digit, 4 by more: rs58255540 (6.77963 / 6.94); chr1:55056870 (22.20859 / 22.03); rs150641967 (12.31408 / 12.26); rs4665972 (8.98422 / 9.05) | written as ours / paper's; all are inside the tolerances of the checks above | Ferkingstad 2021, Supplementary Table 2 |
+| 6 | The paper calls a signal cis when its region holds the start of the gene | this rule gives the paper's label in 28183 of 28191 rows of its table; 'variant within 1 Mb of the gene's start' in 28062 | read off the paper's table, all proteins; the Methods were not read | Ferkingstad 2021, Supplementary Table 2 |
+| 6 | 'adj.' in the paper's table is the value after allowing for other signals | adj. equals unadj. in 12554 of 14310 rows that are the only signal of their region, and differs in 10100 of 10107 rows that are a second or later signal | read off the paper's table, all proteins; the Methods were not read | Ferkingstad 2021, Supplementary Table 2 |
+| 6 | The paper's region for PCSK9 | chr1:54039974-57212195; first signal minus 1000000, last signal plus 1000000; lead variants of our loci inside it: 1, 3 | our window is 1000000 | Ferkingstad 2021, Supplementary Table 2 |
 | 6 | Our -log10 p is closer to the paper's unadjusted than to its adjusted value | 15 of 15 rows |  | Ferkingstad 2021, Supplementary Table 2 |
 | 6 | cis/trans label by our 1 Mb rule equals the paper's label | 14 of 15 rows |  | Ferkingstad 2021, Supplementary Table 2 |
 | 6 | Start of the PCSK9 gene | chr1:55039445 (gencodeV50) | chr1:55039475 | Ferkingstad 2021, Supplementary Table 2, column TSS (prot.) |
@@ -324,13 +327,13 @@ The plan converts three published numbers to the units of this analysis. `src/09
 
 | Check | Our value | Outside value | Source | Result |
 |-|-|-|-|-|
-| The plan's three conversions, redone in code | Ference 0.44 (0.31 to 0.64); FOURIER 0.89; Schmidt per allele 0.81 | Ference 0.44 (0.31 to 0.64); FOURIER 0.89; Schmidt per allele 0.81 | the plan, 'My conversions' | PASS |
+| The plan's three conversions, redone in code | Ference 0.44 (0.31 to 0.64); FOURIER 0.89; Schmidt per allele 0.81 | Ference 0.44 (0.31 to 0.64); FOURIER 0.89; Schmidt per allele 0.81 | the plan, section on conversions | PASS |
 | Our conversion of Ference equals the one Schmidt 2019 prints | 0.44 (0.31 to 0.64) | 0.44 (0.31 to 0.64) | Schmidt 2019, Discussion | PASS |
 | Lotta's own table gives the value that Schmidt 2019 quotes from it | 0.60 (0.48 to 0.75), from 0.774 per allele and -0.497 per allele | 0.6 (0.48 to 0.75) | Lotta 2016, Table 2; Schmidt 2019 | PASS |
 
 ## Tests
 
-Result of the test run made by this script: **86 passed**. A test feeds a function an input whose answer was worked out by hand or taken from a published value. The plan asks for at least the tests below; the script checked that each one exists.
+Result of the test run made by this script: **87 passed**. A test feeds a function an input whose answer was worked out by hand or taken from a published value. The plan asks for at least the tests below; the script checked that each one exists.
 
 | Test the plan asks for | File | Test |
 |-|-|-|
@@ -343,11 +346,11 @@ Result of the test run made by this script: **86 passed**. A test feeds a functi
 
 ## Second review
 
-The code, config.yaml and the result tables were reviewed a second time from scratch, without the notes and without the plan. The review looked for three classic errors (a flipped effect allele, mixed genome builds, mixed units) and recomputed the main numbers with fresh code from the raw rows. None of the three was found, and the recomputed effects, ratios, confidence intervals and conversions agree with the result tables. The review did find weaknesses elsewhere, in the table of loci and in how strict some checks are. Each finding is listed in NOTES.md (section "Second review").
+The code, config.yaml and the result tables were reviewed a second time from scratch, without the notes and without the plan. The review looked for three classic errors (a flipped effect allele, mixed genome builds, mixed units) and recomputed the main numbers with fresh code from the raw rows. None of the three was found, and the recomputed effects, ratios, confidence intervals and conversions agree with the result tables. The review did find weaknesses elsewhere, in the table of loci and in how strict some checks are. Each finding is listed in NOTES.md (section "Second review") with what was changed because of it. Among the changes: the safeguard rows are no longer counted as checks, check 3 also judges the largest difference, and the table of loci flags a lead variant that is the same test as a variant deCODE excludes. Such a review is a check for mistakes in the code and the numbers, not an expert's judgement of the method.
 
 ## What could not be confirmed
 
-- The Methods of the deCODE paper (Ferkingstad et al. 2021) have not been read yet: the publisher's page asks for a login. Until they are read, these points are not confirmed from the paper's own text: how it defines cis and forms its regions, whether its test statistics were adjusted, and what "adj." and "unadj." mean in Supplementary Table 2.
+- The Methods of the deCODE paper (Ferkingstad et al. 2021) have not been read: the article is not open access. Three of its rules could be read off its own Supplementary Table 2 and are in the information rows of step 6 (how it calls a signal cis, what "adj." means, how wide its region for this protein is). They are not confirmed from the paper's text. One point is fully open: whether the paper's test statistics were adjusted, which could explain why lambda is slightly below 1.
 - The LDL reduction in the FOURIER trial that the conversion per mmol/L uses. The trial's abstract does not print it. The information row "FOURIER per 1 mmol/L if the LDL reduction is read from the medians of its abstract" shows what changes with the abstract's own numbers.
 - The size of 1 SD of LDL in mmol/L among the people of the LDL file. The LDL study adjusted LDL for age, sex and ancestry and then inverse-normalised it (its Methods), so its effects are in SD of adjusted LDL, and no table gives that SD in mmol/L. The main result uses the SD of LDL in UK Biobank (Richardson et al. 2020); the other sizes are shown beside it.
 - Why the protein file lacks some variants that deCODE's own lists contain. Where they lie is in results/tables/step2_missing_regions.csv.

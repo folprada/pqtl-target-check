@@ -82,6 +82,20 @@ def cis_or_trans(chrom, pos, gene_chrom, gene_start, window):
     return "trans (same chromosome)"
 
 
+def cis_by_region(chrom, gene_chrom, gene_start, region_start, region_end):
+    """Label a signal "cis" or "trans" from its region, not from its own position.
+
+    A region is a stretch of DNA that holds one or more signals. By this rule
+    every signal of a region is cis if the region holds the start of the
+    protein's gene. A signal can then be cis although it lies further from the
+    gene than the usual 1 Mb, because a nearer signal of the same region
+    pulled the region over the gene.
+    """
+    if chrom == gene_chrom and region_start <= gene_start <= region_end:
+        return "cis"
+    return "trans"
+
+
 def nearest_genes(pos, genes, gene_type="protein_coding"):
     """Return (names, distance) of the gene(s) of one type nearest to `pos`.
 

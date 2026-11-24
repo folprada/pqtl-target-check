@@ -1,0 +1,5 @@
+question,tested_rule,rows_that_fit,rows_tested,genome_build
+Which rows does the paper call cis?,the variant lies within 1000000 letters of the start of the protein's gene,28062,28191,GRCh38
+Which rows does the paper call cis?,the region of the signal holds the start of the protein's gene,28183,28191,GRCh38
+What is adj. against unadj.?,adj. equals unadj. where a signal is the only one of its region,12554,14310,GRCh38
+What is adj. against unadj.?,adj. differs from unadj. where a signal is the second or a later one of its region,10100,10107,GRCh38

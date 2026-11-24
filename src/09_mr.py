@@ -27,7 +27,7 @@ import csv
 import math
 
 from common import PROJECT_DIR, load_config
-from plot_style import (AXIS, BLUE_DARK, BLUE_LIGHT, DPI, TEXT, TEXT_SECONDARY,
+from plot_style import (AXIS, BLUE_DARK, BLUE_LIGHT, DPI, GRID, TEXT, TEXT_SECONDARY,
                         apply_style, plt)
 from stats import confidence_interval, f_statistic, wald_ratio
 
@@ -406,7 +406,7 @@ ax.set_yticks(ticks)
 ax.set_yticklabels(tick_labels, fontsize=8)
 ax.tick_params(axis="y", length=0)
 ax.spines["left"].set_visible(False)
-ax.xaxis.grid(True, color="#e1e0d9", linewidth=0.8)
+ax.xaxis.grid(True, color=GRID, linewidth=0.8)
 ax.set_axisbelow(True)
 ax.set_xlabel("Odds ratio (FOURIER: hazard ratio) per 1 mmol/L lower LDL cholesterol, log scale")
 ax.set_title(f"Lower LDL through {gene}: genetic estimate against published studies and the drug trials",

@@ -10,3 +10,6 @@ __pycache__/
 
 # Built from report/report.md by `make report`; print it to get report/report.pdf.
 report/report.html
+
+# Markers that Windows attaches to files saved from the internet
+*:Zone.Identifier

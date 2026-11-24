@@ -4,7 +4,7 @@ All expected results were worked out by hand."""
 import pytest
 
 from genes import summarise_transcripts
-from loci import cis_or_trans, gene_start_position, group_by_distance, nearest_genes
+from loci import cis_by_region, cis_or_trans, gene_start_position, group_by_distance, nearest_genes
 
 
 def variant(chrom, pos, neglog10p):
@@ -89,6 +89,17 @@ GENES = [
     {"gene": "BBB", "gene_type": "protein_coding", "start": 300, "end": 400},
     {"gene": "CCC", "gene_type": "protein_coding", "start": 350, "end": 500},
 ]
+
+
+def test_cis_by_region():
+    # Gene starts at chr1:5,000,000. A region from 4,000,000 to 7,200,000 holds it.
+    assert cis_by_region("chr1", "chr1", 5_000_000, 4_000_000, 7_200_000) == "cis"
+    # A region that ends before the gene starts does not.
+    assert cis_by_region("chr1", "chr1", 5_000_000, 1_000_000, 4_999_999) == "trans"
+    # The gene's start exactly at the edge of the region counts as inside.
+    assert cis_by_region("chr1", "chr1", 5_000_000, 5_000_000, 6_000_000) == "cis"
+    # Another chromosome is never cis, whatever the numbers say.
+    assert cis_by_region("chr2", "chr1", 5_000_000, 4_000_000, 7_200_000) == "trans"
 
 
 def test_nearest_gene_inside_a_gene():

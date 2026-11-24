@@ -16,12 +16,16 @@ Reads data/interim/pcsk9_qc.parquet (step 3), pcsk9_raw.parquet and
 excluded_raw.parquet (step 2), and the paper's Excel file.
 Writes, in results/tables/:
   loci.csv                    one row per locus (the result of this step)
-  step5_locus_members.csv     every significant row with the locus it belongs to
   step5_gene_position.csv     where the protein's gene sits (saved answer of UCSC)
   step5_nearest_genes.csv     nearest gene per lead variant (saved answers of UCSC)
   step5_named_variants.csv    the four variants named by an independent study
   step5_summary.csv           counts
   step5_checks.csv            check, our value, outside value, result
+
+Writes also data/interim/locus_members.csv: every significant row with the
+locus it belongs to, for step 6. It is a cut-out of deCODE's file, so it stays
+in data/, which is never published (deCODE's terms: no redistribution of the
+downloaded files).
 
 Gene look-ups are saved. To ask the database again: python src/05_loci.py --refresh
 Run from the project folder:  python src/05_loci.py
@@ -328,8 +332,9 @@ for number, locus in enumerate(loci, start=1):
             "minus_log10_p": v["neglog10p"],
             "is_lead_variant": "yes" if v["name"] == locus["lead"]["name"] else "no",
         })
-write_table(tables_dir / "step5_locus_members.csv", member_rows)
-print(f"Wrote {tables_dir / 'step5_locus_members.csv'} ({len(member_rows)} rows)")
+members_path = PROJECT_DIR / "data/interim/locus_members.csv"
+write_table(members_path, member_rows)
+print(f"Wrote {members_path} ({len(member_rows)} rows)")
 
 # ---------------------------------------------------------------------------
 # 8. Checks and small tables

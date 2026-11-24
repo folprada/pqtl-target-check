@@ -261,15 +261,15 @@ outside_values:
 # report/target_card.md). Words only; every result is read from results/tables.
 report:
   author: Adam Folprecht
-  date: 21 November 2026
+  date: 24 November 2026
   # Filled in when the repository is public. Empty: the documents say so.
   repository_url: ""
-  # Empty until a licence is chosen. Then: its name, for example MIT.
-  licence: ""
-  # The line about AI help in the README. It is the author's own statement
-  # and must be true when the repository is shown to anyone.
+  # The licence of the code (file LICENSE).
+  licence: MIT
+  # The line about AI help in the README: the author's own statement.
   ai_statement: >
-    Code written with AI coding assistants. I designed the analysis, reviewed and tested every step, and can explain each line.
+    Code written with AI coding assistants. I designed the analysis, reviewed
+    and tested every step, and can explain each line.
 
 plots:
   # The seed makes the "random" choice of points the same on every run.
@@ -613,8 +613,11 @@ verification_document:
         - [verification_pqtl.csv, "The paper's trans lead variants are lead variants of our loci"]
       note: >
         The paper's table prints two versions of each number, "adj." and
-        "unadj.". The public file agrees with "unadj." (see the information
-        rows of step 6), so that is the version compared here. The tolerances
+        "unadj.". The public file agrees with "unadj.", so that is the
+        version compared here. Across the whole table "adj." differs from
+        "unadj." almost only for second and later signals of a region, so it
+        is the value after allowing for the other signals (information rows
+        of step 6). The tolerances
         are in config.yaml (verification), with a comment on which of the
         paper's rows had been seen before they were set. They allow more than
         rounding alone, so "agrees" here does not mean "equal to the last
@@ -722,19 +725,33 @@ verification_document:
       file: tests/test_loci.py
       test: test_grouping_six_variants
 
-  # The review asked for by the plan. Words only, no results.
+  # The second review asked for by the plan. Words only, no results.
   review: >
-    The code, config.yaml and the result tables were reviewed a second time from scratch, without the notes and without the plan. The review looked for three classic errors (a flipped effect allele, mixed genome builds, mixed units) and recomputed the main numbers with fresh code from the raw rows. None of the three was found, and the recomputed effects, ratios, confidence intervals and conversions agree with the result tables. The review did find weaknesses elsewhere, in the table of loci and in how strict some checks are. Each finding is listed in NOTES.md (section "Second review").
+    The code, config.yaml and the result tables were reviewed a second time
+    from scratch, without the notes and without the plan. The review looked
+    for three classic errors (a flipped effect allele, mixed genome builds,
+    mixed units) and recomputed the main numbers with fresh code from the raw
+    rows. None of the three was found, and the recomputed effects, ratios,
+    confidence intervals and conversions agree with the result tables. The
+    review did find weaknesses elsewhere, in the table of loci and in how
+    strict some checks are. Each finding is listed in NOTES.md (section
+    "Second review") with what was changed because of it. Among the changes:
+    the safeguard rows are no longer counted as checks, check 3 also judges
+    the largest difference, and the table of loci flags a lead variant that
+    is the same test as a variant deCODE excludes. Such a review is a check
+    for mistakes in the code and the numbers, not an expert's judgement of
+    the method.
 
   # Stated openly at the end of VERIFICATION.md. Words only, no results.
   not_confirmed:
     - >
       The Methods of the deCODE paper (Ferkingstad et al. 2021) have not been
-      read yet: the publisher's page asks for a login.
-      Until they are read, these points are not confirmed from the paper's
-      own text: how it defines cis and forms its regions, whether its test
-      statistics were adjusted, and what "adj." and "unadj." mean in
-      Supplementary Table 2.
+      read: the article is not open access. Three of its rules could be read
+      off its own Supplementary Table 2 and are in the information rows of
+      step 6 (how it calls a signal cis, what "adj." means, how wide its
+      region for this protein is). They are not confirmed from the paper's
+      text. One point is fully open: whether the paper's test statistics were
+      adjusted, which could explain why lambda is slightly below 1.
     - >
       The LDL reduction in the FOURIER trial that the conversion per mmol/L
       uses. The trial's abstract does not print it. The information row

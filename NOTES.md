@@ -3,6 +3,9 @@
 Problems and surprises met during the project, and how each one was found.
 Newest step last.
 
+"The plan" and "the guide" both mean the project plan. It was written before
+the analysis started and is not part of this repository.
+
 ## Setup (13 to 16 Nov 2026)
 
 1. **A download was cut off and still looked fine.** The excluded-variants file
@@ -171,9 +174,9 @@ would deCODE do? What was checked, and what came out:
     with a match, the annotation file names the same effect allele as the
     protein file, and the smaller of (f, 1 - f) equals ImpMAF (largest
     difference 0.00001, the last printed digit).
-32. **The paper could not be read** (publisher's login page).
-    The Methods questions still open (definition of cis, adjustment of the
-    statistics, variant filters) stay open.
+32. **The paper's full text could not be read** (the article is not open
+    access). The Methods questions stay open: definition of cis, adjustment
+    of the statistics, variant filters.
 33. **Supplementary Table 2 lists 15 associations for PCSK9** (8 cis, 7 trans)
     and gives beta and -log10 p twice, as "adj." and "unadj.". Their meaning
     must be read from the table before Step 6 compares numbers.
@@ -464,7 +467,7 @@ would deCODE do? What was checked, and what came out:
     below was afterwards checked against the data or the code before it was
     written here. Limit: it is a check for mistakes in the code and the
     numbers, not an expert's judgement of the method.
-79. **None of the three classic errors was found.** The review's evidence:
+79. **None of the three classic errors was found.** The evidence gathered:
     - Effect allele: the raw rows of all three files count T (frequency 1.2%
       to 1.6%). It also tested the meaning of the allele columns on variants
       whose direction is well known (for example rs7412 and rs429358 in APOE,
@@ -493,26 +496,26 @@ would deCODE do? What was checked, and what came out:
     `excluded_raw` and `pcsk9_qc`: confirmed. It is the only significant row
     of this kind. Whether deCODE meant to exclude the twin too is not known;
     the paper lists no signal there. Without that row, locus 2 would be led
-    by rs779177629 (-log10 p 9.05, the review's number). The MR result is
+    by rs779177629 (-log10 p 9.05, a number from the review). The MR result is
     not affected. Done on 20 Nov (item 92): the row is kept, because deCODE's
     own list keeps it, and `loci.csv` flags it.
 81. **Finding 2: "27,133,666 variants" and "743 significant variants" are
     rows, and some rows repeat another row.** At places where deCODE records
     more than two alleles, the row for the reference allele can be the mirror
     of the row for the other allele (opposite beta, same SE and N). The
-    reviewer counts 368,763 such rows in the QC file and 13 among the 743
+    review counted 368,763 such rows in the QC file and 13 among the 743
     significant rows; a looser query of ours (opposite beta, same SE and N,
     p-value allowed to differ in the last digits) finds 17 pairs among the
     significant rows. So "the same test" has no sharp definition: with a very
     rare third allele the two rows are nearly, not exactly, mirrors. The
     paper's "27.2 million" counts these rows too (it equals the number of
     rows of the annotation file), so our row count check stands. Lambda
-    barely moves without them (0.9853 against 0.9865, the review's number).
+    barely moves without them (0.9853 against 0.9865, a number from the review).
     Done on 20 Nov (item 92): steps 3, 5 and 7 report rows and different
     positions side by side.
 82. **Finding 3: `loci.csv` labels six chromosome 1 loci "trans" without a
-    warning.** This is items 42 and 55 again; the review could not see
-    them. The warning is in `step6_our_loci_vs_paper.csv` and in these notes
+    warning.** This is items 42 and 55 again; the review was done without
+    these notes. The warning is in `step6_our_loci_vs_paper.csv` and in these notes
     but not in the main table. New detail from the review: our loci 5 and 7
     on chromosome 19 lie on both sides of the LDLR gene (item 43 said "next
     to LDLR"), and for locus 2 the numbers fit a copy of the R46L signal
@@ -550,7 +553,7 @@ would deCODE do? What was checked, and what came out:
     code, that counts the rows equal after rounding and names the others.
 86. **Finding 7: labels in the comparison of step 9.** The FOURIER value is
     a hazard ratio but sits in a column called `odds_ratio` and on an axis
-    called "Odds ratio" (the row's own text says hazard ratio). Also noted by
+    called "Odds ratio" (the row's own text says hazard ratio). Also noted in
     the review, all known (items 70, 73, 74, 75): the outcomes differ
     between rows; the interval of 0.51 treats 1 SD = 0.87 mmol/L as exact,
     while the three assumed sizes span 0.48 to 0.56; with 0.87 the variant's
@@ -570,11 +573,11 @@ would deCODE do? What was checked, and what came out:
     The review estimated that this barely moves the standard error.
     Done on 20 Nov (item 92): step 8 has an information row on it, with the
     source (item 94).
-89. **What the review did not check** (its own list): the UK Biobank row
+89. **What the review did not cover** (its own list): the UK Biobank row
     in `config.yaml` at its source; FOURIER's 56 mg/dL; Lotta's 0.60 at its
     own source (seen only as quoted by Schmidt 2019); the GLGC sample size;
-    most of the step 2 tables; figures 1 and 2. It did not run the pipeline,
-    on purpose.
+    most of the step 2 tables; figures 1 and 2. The pipeline was not run
+    during the review, on purpose.
 90. **VERIFICATION.md is written by code.** `src/make_verification.py` reads
     the check tables and, for each of the guide's fourteen checks, the rows
     that `config.yaml` names (`verification_document`). It stops if a named
@@ -584,11 +587,10 @@ would deCODE do? What was checked, and what came out:
     the file says so: check 1 is made after removing the excluded variants
     (item 26), check 2 asks Ensembl instead of a UK Biobank record, checks 10
     and 11 judge the direction only.
-91. **Public files cite a private one.** The check tables, `config.yaml` and
-    the scripts name the plan as a source in many places, and the plan is
-    kept out of the repository. VERIFICATION.md says "the project plan" and
-    notes that it is not part of the repository. the author decides whether the
-    guide becomes public, or whether these mentions are reworded.
+91. **Public files cited a private one.** The check tables, `config.yaml`
+    and the scripts named the plan by its file name in many places, and that
+    file is kept out of the repository. Done on 24 Nov (item 107): every
+    mention now reads "the plan".
 
 ## Fixes after the review (20 Nov 2026)
 
@@ -715,8 +717,56 @@ would deCODE do? What was checked, and what came out:
     of printing, so it would differ on every run). It must be printed again
     after any change to the report: open `report/report.html` in a browser,
     print, "Save as PDF", A4, no headers and footers.
-103. **Three lines of the write-up are the author's own statements** (`config.yaml`, section `report`): the address of the repository
-    (empty), the licence (empty; the README says none has been chosen), and
-    the sentence about AI help.
-104. **The deCODE paper's Methods were not read.** The paper has no open copy at
-    PubMed Central (item 96). Its full text was not read.
+103. **Three lines of the write-up are the author's own statements**
+    (`config.yaml`, section `report`): the address of the repository, the
+    licence, and the sentence about AI help.
+104. **The deCODE paper's Methods were not read.** The article has no open
+    copy at PubMed Central (item 96), and the publisher's page asks for a
+    login.
+
+## Before the repository goes public (24 Nov 2026)
+
+105. **deCODE's download terms, as shown on the download form.** Two
+    matter here: "Usage of the downloaded data is for scientific purposes
+    only" and "You will not redistribute the downloaded files". The
+    repository holds none of the downloaded files. Reading of the terms
+    (ours, not legal advice): results derived from the files, such as the 15
+    lead variants, counts and figures, are not the files.
+106. **One table was moved out of the public part all the same.**
+    `step5_locus_members.csv` held the 743 significant rows of the protein
+    file with their betas and p-values: the only table that was a plain
+    cut-out of deCODE's data. It is now `data/interim/locus_members.csv`,
+    which is never committed; only step 6 reads it, and `make all` rebuilds
+    it. Because git keeps every earlier version, the table was also removed
+    from the history before the first upload (a backup of the repository was
+    made first, as a git bundle outside the project).
+107. **Decisions of 24 Nov:** MIT licence for the code; public files say
+    "the plan" where they named the private file; the sentence about AI help
+    in the README is the author's own wording (`config.yaml`,
+    `report.ai_statement`).
+108. **Three of the paper's rules were read off its own table**, because the
+    article is not open access (two public catalogues list no free copy, and
+    the publisher's page asks for a login). Step 6 now tests each on all 28,191 rows of
+    Supplementary Table 2 (`step6_paper_rules.csv`):
+    - cis: "the region of the signal holds the start of the gene" gives the
+      paper's label in 28,183 rows; "the variant lies within 1 Mb of the
+      gene's start", our rule, in 28,062. So the paper labels by region. This
+      explains the exception of item 37 (rs768190892, cis in the paper at
+      1.17 Mb from the gene).
+    - "adj.": equal to "unadj." in 12,554 of 14,310 rows that are the only
+      signal of their region, different in 10,100 of 10,107 rows that are a
+      second or later signal. So "adj." is the value after allowing for the
+      other signals (conditional analysis). Why 1,756 lone signals also
+      differ is not known; possibly signals of neighbouring regions count.
+    - The paper's region for PCSK9 runs from its first signal minus 1 Mb to
+      its last signal plus 1 Mb. Our loci 1 and 3 lie inside it.
+    Still open: whether the paper's test statistics were adjusted (item 34).
+    None of this is confirmed from the paper's text.
+109. **The paper's free Supplementary Note names the risk of limit 2
+    itself.** "A PAV can modify the protein structure and thereby alter the
+    aptamer affinity, resulting in a measurement artefact", and a lower
+    protein level with the alternative allele raises the likelihood of such
+    an artefact. R46L is a protein-altering variant (PAV) with a lower level,
+    so this applies to our variant. It is the reason for the comparison with
+    two other measuring methods in step 6; the report's limit 2 now cites
+    the note. The note does not hold the definitions of item 108.
